@@ -9,7 +9,7 @@ class BoardScene : public Scene {
     static constexpr Rectangle LAB_ZONE{ 1560, 380, 220, 220 };
 
     Game& game;
-    int dragged = 0;                   // piece id, 0 = nothing
+    int dragged = 0;                   // piece id, 0 = nothin
 
     void layoutHand() {
         float x = 100, y = 780;
