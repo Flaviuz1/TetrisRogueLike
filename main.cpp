@@ -1,0 +1,49 @@
+// Build ONLY this file: the other .cpp files are included from here.
+#include "board_scene.cpp"
+
+int main() {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(1280, 720, "My game");
+    SetTargetFPS(60);
+    SetExitKey(KEY_NULL);              // Esc is used by scenes
+
+    RenderTexture2D canvas = LoadRenderTexture(SCREEN_W, SCREEN_H);
+    SetTextureFilter(canvas.texture, TEXTURE_FILTER_BILINEAR);
+
+    Game game;
+    Scenes scenes;
+    scenes.push(std::make_unique<BoardScene>(game));
+    scenes.apply();
+
+    while (!WindowShouldClose()) {
+        if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
+
+        // biggest 16:9 area that fits in the window, centred
+        float scale = std::min((float)GetScreenWidth() / SCREEN_W, (float)GetScreenHeight() / SCREEN_H);
+        Rectangle view{ (GetScreenWidth() - SCREEN_W * scale) / 2,
+                        (GetScreenHeight() - SCREEN_H * scale) / 2,
+                        SCREEN_W * scale, SCREEN_H * scale };
+
+        // make GetMousePosition() answer in canvas coordinates
+        if (scale > 0) {               // 0 while minimised
+            SetMouseOffset((int)-view.x, (int)-view.y);
+            SetMouseScale(1 / scale, 1 / scale);
+        }
+        scenes.update();
+
+        BeginTextureMode(canvas);
+        ClearBackground(BLACK);
+        scenes.draw();
+        EndTextureMode();
+
+        BeginDrawing();
+        ClearBackground(DARKGRAY);     // bars, if the window is not 16:9
+        // negative height because render textures are stored upside down
+        DrawTexturePro(canvas.texture, {0, 0, (float)SCREEN_W, -(float)SCREEN_H}, view, {0, 0}, 0, WHITE);
+        EndDrawing();
+    }
+
+    UnloadRenderTexture(canvas);
+    CloseWindow();
+    return 0;
+}
