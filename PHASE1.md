@@ -16,7 +16,7 @@ All mods stay `None`. No relics, map, shop or rewards yet.
   square starts a group; explore it with **BFS** through edge-adjacent filled
   squares (not DFS, so the distance is always the shortest one).
 - A square is worth `10 + 5 * d` chips, where `d` is its number of steps from
-  the group's start square. Make 10 and 5 named constants.
+  the group's start square. Make 10 and 5 named constants. (the start square is the one where the tl -> br scan reaches, not it's {0,0})
 - Mult = 1, +1 per full row, +1 per full column, +3 if the board is full.
 - Score = chips * mult.
 - Return the visit order and each square's chips, for a counting animation later.

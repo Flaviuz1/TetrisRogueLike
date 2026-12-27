@@ -1,6 +1,7 @@
 #pragma once
 // The main screen: drag pieces from your hand onto the board.
 #include "game.cpp"
+#include "scoring.cpp"
 #include "lab_scene.cpp"
 #include "scene.cpp"
 
@@ -90,6 +91,8 @@ public:
         DrawText("R rotate  F flip  Enter end turn  |  1 classic deck  2 funky deck  B board size  L random lab",
                  40, 30, 24, GRAY);
         DrawText(TextFormat("Draw: %d  Hand: %d  Discard: %d", (int)game.drawPile.size(), (int)game.hand.size(), (int)game.discard.size()), 40, 65, 24, WHITE);
+        ScoreResult score = calculateScore(game.board);
+        DrawText(TextFormat("%d x %d", score.chips, score.multiplier), 40, 100, 30, WHITE);
         DrawRectangleLinesEx(LAB_ZONE, 4, PURPLE);
         DrawText("LAB", 1630, 470, 40, PURPLE);
         game.board.draw();
