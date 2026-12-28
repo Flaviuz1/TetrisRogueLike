@@ -12,7 +12,8 @@ struct Game {
     std::vector<Piece> hand;
     std::vector<Piece> discard;
     std::vector<Piece> addons;
-    std::vector<TileEffect> tileUpgrades;
+    struct TileUpgrade { TileEffect effect; GridPos at; };
+    std::vector<TileUpgrade> tileUpgrades;
     Board board;
     RunMap map;
     int hp = 1000;
@@ -51,16 +52,8 @@ struct Game {
         hand.clear();
         discard.clear();
         board.clear();
-        for (TileEffect effect : tileUpgrades) {
-            std::vector<GridPos> open;
-            for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x)
-                if ((effect != TileEffect::Claustrophobic || (x > 0 && y > 0 && x < board.size - 1 && y < board.size - 1)))
-                    open.push_back({x, y});
-            if (!open.empty()) {
-                std::uniform_int_distribution<int> pick(0, static_cast<int>(open.size()) - 1);
-                board.setTileEffect(open[pick(rng)], effect);
-            }
-        }
+        for (const TileUpgrade& upgrade : tileUpgrades)
+            board.setTileEffect(upgrade.at, upgrade.effect);
         effectsEnabled = true;
         std::shuffle(drawPile.begin(), drawPile.end(), rng);
         drawTurn();

@@ -26,6 +26,7 @@ class LabScene : public Scene {
     std::vector<Addon> addons;
     int held = -1;                     // index in addons, -1 = nothing
     int actions = 0;
+    bool awaitingTile = false;
     Vector2 origin{};                  // screen position of the piece's (0,0)
 
     void choose(const Piece& piece) {
@@ -149,6 +150,19 @@ public:
 
     void update(Scenes& scenes) override {
         Vector2 mouse = GetMousePosition();
+        if (awaitingTile) {
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                Vector2 boardOrigin = game.board.origin();
+                int x = static_cast<int>((mouse.x - boardOrigin.x) / BOARD_SQUARE);
+                int y = static_cast<int>((mouse.y - boardOrigin.y) / BOARD_SQUARE);
+                if (game.board.setTileEffect({x, y}, TileEffect::Buff)) {
+                    game.tileUpgrades.push_back({TileEffect::Buff, {x, y}});
+                    awaitingTile = false;
+                    ++actions;
+                }
+            }
+            return;
+        }
         bool cancel = IsKeyPressed(KEY_ESCAPE) ||
                       (held < 0 && clicked(BUTTON) && !anyConnected());
         if (chosen && cancel && !choices.empty()) { backToSelector(); return; }
@@ -179,7 +193,8 @@ public:
                     base.mod = PieceMod::United;
                     if (Piece* target = game.find(base.id)) target->mod = base.mod;
                 } else {
-                    game.tileUpgrades.push_back(TileEffect::Buff);
+                    awaitingTile = true;
+                    return true;
                 }
                 ++actions;
                 return true;
@@ -241,6 +256,10 @@ public:
         drawButton(CELL_EFFECT_BUTTON, "Cell effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
         drawButton(PIECE_EFFECT_BUTTON, "Piece effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
         drawButton(TILE_EFFECT_BUTTON, "Tile effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
+        if (awaitingTile) {
+            game.board.draw();
+            DrawText("Choose a tile for the permanent Buff", 520, 95, 30, YELLOW);
+        }
         bool any = anyConnected();
         drawButton(BUTTON, any || actions > 0 ? "Done" : "Nevermind", any || actions > 0 ? DARKGREEN : DARKGRAY);
     }

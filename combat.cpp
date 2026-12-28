@@ -77,6 +77,18 @@ struct Enemy {
         return 0;
     }
     bool has(StatusType type) const { return amount(type) > 0; }
+    int nextAttackDamage() const {
+        int hit = damage;
+        if (has(StatusType::Weak)) hit = (hit * (STATUS_PERCENT_BASE - STATUS_WEAK_PERCENT) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
+        if (int rage = amount(StatusType::Enraged); rage > 0)
+            hit = (hit * (STATUS_PERCENT_BASE + STATUS_ENRAGED_STEP_PERCENT * rage) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
+        return hit;
+    }
+    int nextMoveAmount() const {
+        if (moves.empty()) return nextAttackDamage();
+        const EnemyMove& move = moves[moveIndex % moves.size()];
+        return move.type == EnemyMoveType::Attack ? nextAttackDamage() : move.amount;
+    }
     const char* intentionLabel() const {
         if (has(StatusType::Tricky)) return "???";
         if (moves.empty()) return "Attack";
@@ -215,6 +227,27 @@ struct Combat {
             int hit = enemy.damage;
             if (enemy.has(StatusType::Weak)) hit = (hit * (STATUS_PERCENT_BASE - STATUS_WEAK_PERCENT) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
             if (int rage = enemy.amount(StatusType::Enraged); rage > 0) hit = (hit * (STATUS_PERCENT_BASE + STATUS_ENRAGED_STEP_PERCENT * rage) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
+            // Charm consumes the move regardless of its type. Only attacks and
+            // heals have a redirected result; other moves simply fizzle.
+            if (enemy.has(StatusType::Charmed)) {
+                enemy.remove(StatusType::Charmed);
+                enemy.remove(StatusType::Tricky);
+                if (move.type == EnemyMoveType::Attack) {
+                    int others = 0;
+                    for (int j = 0; j < static_cast<int>(enemies.size()); ++j)
+                        if (j != i && enemies[j].hp > 0) ++others;
+                    if (others == 0) playerHp -= hit;
+                    else {
+                        int each = (hit + others - 1) / others;
+                        for (int j = 0; j < static_cast<int>(enemies.size()); ++j)
+                            if (j != i && enemies[j].hp > 0) damageEnemy(j, each);
+                    }
+                } else if (move.type == EnemyMoveType::Heal) {
+                    int amount = (MOVE_HEAL_PLAYER_MAX_HP * move.amount + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
+                    playerHp = std::min(MOVE_HEAL_PLAYER_MAX_HP, playerHp + amount);
+                }
+                continue;
+            }
             if (move.type == EnemyMoveType::Attack && enemy.has(StatusType::Charmed)) {
                 int others = 0;
                 for (const Enemy& other : enemies) if (other.hp > 0 && &other != &enemy) ++others;
@@ -262,8 +295,16 @@ struct Combat {
                 break;
             case EnemyMoveType::LovingMother: {
                 int alive = 0;
-                for (const Enemy& target : enemies) if (target.hp > 0) ++alive;
-                if (alive < SUMMON_LIMIT) enemies.push_back({move.allyName, move.allyHp, move.allyHp, move.allyDamage});
+                int deadSlot = -1;
+                for (int j = 0; j < static_cast<int>(enemies.size()); ++j) {
+                    if (enemies[j].hp > 0) ++alive;
+                    else if (deadSlot < 0) deadSlot = j;
+                }
+                if (alive < SUMMON_LIMIT) {
+                    Enemy summoned{move.allyName, move.allyHp, move.allyHp, move.allyDamage};
+                    if (deadSlot >= 0) enemies[deadSlot] = std::move(summoned);
+                    else enemies.push_back(std::move(summoned));
+                }
                 break;
             }
             case EnemyMoveType::WhateverItTakes:

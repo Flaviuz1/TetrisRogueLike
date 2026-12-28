@@ -125,5 +125,10 @@ struct Piece {
             DrawCircleV(marker, radius, ORANGE);
             DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
         }
+        if (cannotPlaceThisTurn) {
+            int markSize = std::max(16, static_cast<int>(size * 0.45f));
+            DrawText("X", static_cast<int>(pos.x + width() * size / 2 - markSize / 2),
+                     static_cast<int>(pos.y + height() * size / 2 - markSize / 2), markSize, RED);
+        }
     }
 };
