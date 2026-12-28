@@ -106,7 +106,9 @@ class BoardScene : public Scene {
 
     void finishTurn(Scenes& scenes) {
         bool notThat = combat.notThatNextTurn;
-        game.endTurn(pendingHoldUnplaced);
+        int drawLess = combat.drawLessNextTurn;
+        combat.drawLessNextTurn = 0;
+        game.endTurn(pendingHoldUnplaced, drawLess);
         pendingHoldUnplaced = false;
         if (notThat && !game.hand.empty()) {
             std::uniform_int_distribution<int> pick(0, static_cast<int>(game.hand.size()) - 1);
@@ -124,6 +126,7 @@ class BoardScene : public Scene {
     }
     void resolveEnemyTurn(Scenes& scenes) {
         game.board.clearTemporaryTileEffects();
+        combat.noRotateNextTurn = false;
         combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled);
         if (game.hp <= 0) {
             finished = true;
@@ -183,8 +186,13 @@ class BoardScene : public Scene {
     void start(bool boss = false) {
         game.startFight();
         bossFight = boss;
-        if (bossFight) combat.startBossFight();
-        else combat.startFight1();
+        combat.enemies.clear();
+        for (const std::string& id : game.chooseFight(bossFight))
+            combat.enemies.push_back(game.enemyData.makeEnemy(id, game.rng));
+        combat.turn = 0;
+        combat.notThatNextTurn = false;
+        combat.drawLessNextTurn = 0;
+        combat.noRotateNextTurn = false;
         dragged = 0;
         layoutHand();
     }
@@ -226,8 +234,8 @@ public:
         Piece* p = game.find(dragged);
         if (!p) return;
 
-        if (IsKeyPressed(KEY_R)) p->rotate();
-        if (IsKeyPressed(KEY_F)) p->flip();
+        if (!combat.noRotateNextTurn && IsKeyPressed(KEY_R)) p->rotate();
+        if (!combat.noRotateNextTurn && IsKeyPressed(KEY_F)) p->flip();
         p->follow(mouse, BOARD_SQUARE);
 
         if (!IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) return;
@@ -268,7 +276,10 @@ public:
             DrawRectangleLinesEx(box, 3, combat.enemies[i].hp > 0 ? WHITE : GRAY);
             DrawText(TextFormat("Enemy %d: %s", static_cast<int>(i + 1), combat.enemies[i].intentionLabel()), static_cast<int>(box.x + 25), static_cast<int>(box.y + 25), 26, WHITE);
             DrawText(TextFormat("HP: %d", combat.enemies[i].hp), static_cast<int>(box.x + 25), static_cast<int>(box.y + 85), 28, WHITE);
-            DrawText(TextFormat("Next: %s %d", combat.enemies[i].intentionLabel(), combat.enemies[i].nextMoveAmount()), static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 22, WHITE);
+            if (combat.enemies[i].has(StatusType::Tricky))
+                DrawText("Next: ???", static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 22, WHITE);
+            else
+                DrawText(TextFormat("Next: %s %d", combat.enemies[i].intentionLabel(), combat.enemies[i].nextMoveAmount()), static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 22, WHITE);
             const Enemy& enemy = combat.enemies[i];
             std::string statusText;
             for (const Status& status : enemy.statuses) {

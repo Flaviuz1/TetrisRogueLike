@@ -1,5 +1,7 @@
 #include "board.cpp"
 #include "combat.cpp"
+#include "enemy_data.cpp"
+#include "game.cpp"
 #include "scoring.cpp"
 #include "map.cpp"
 #include <cstdlib>
@@ -113,6 +115,37 @@ int main() {
         require(shops >= MAP_MIN_SHOPS && labs >= MAP_MIN_LABS && rests >= MAP_MIN_RANDOM_RESTS,
                 "map has minimum node types");
     }
+
+    EnemyData data;
+    data.load("data/enemies.json");
+    require(data.enemies.size() == 40, "four acts each load ten data-driven enemies");
+    std::array<bool, static_cast<int>(EnemyEffectType::Cleanse) + 1> foundEffects{};
+    bool foundMultiEffectMove = false;
+    for (const auto& [id, definition] : data.enemies) {
+        (void)id;
+        for (const auto* moves : {&definition.moves, &definition.phaseTwoMoves})
+            for (const EnemyMove& move : *moves) {
+                foundMultiEffectMove = foundMultiEffectMove || move.effects.size() > 1;
+                for (const EnemyEffect& effect : move.effects) foundEffects[static_cast<int>(effect.type)] = true;
+            }
+    }
+    require(foundMultiEffectMove, "data supports multiple effects in one move");
+    for (bool found : foundEffects) require(found, "every enemy effect type appears in data");
+    Enemy boss = data.makeEnemy("a1_boss_1", rng);
+    require(boss.boss && !boss.phaseTwoMoves.empty(), "boss has a second move loop");
+    Combat bossCombat;
+    bossCombat.enemies = {boss};
+    bossCombat.damageEnemy(0, boss.maxHp / 2 + 1);
+    require(bossCombat.enemies[0].phaseTwoActive, "boss enters phase two below half HP");
+    require(std::string(bossCombat.enemies[0].intentionLabel()) == "Final Reckoning",
+            "boss uses its phase two loop");
+    Game poolGame;
+    poolGame.rng.seed(9);
+    poolGame.newRun(CLASSIC_DECK);
+    for (int i = 0; i < 3; ++i) poolGame.chooseFight();
+    require(poolGame.remainingFights[1].easy.size() == 2, "first three normal fights draw from easy pool");
+    poolGame.chooseFight();
+    require(poolGame.remainingFights[1].hard.size() == 7, "later normal fights draw from hard pool");
 
     std::cout << "All tests passed.\n";
     return 0;

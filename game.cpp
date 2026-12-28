@@ -3,6 +3,7 @@
 #include "board.cpp"
 #include "decks.h"
 #include "map.cpp"
+#include "enemy_data.cpp"
 #include <algorithm>
 #include <random>
 
@@ -16,12 +17,18 @@ struct Game {
     std::vector<TileUpgrade> tileUpgrades;
     Board board;
     RunMap map;
+    EnemyData enemyData;
+    std::map<int, EnemyFightPools> remainingFights;
+    int currentAct = 1;
+    int normalFightsStarted = 0;
     int hp = 1000;
     int money = 0;
     bool effectsEnabled = true;
     int nextId = 1;                    // 0 means "empty" on the board
     unsigned int seed = std::random_device{}();
     std::mt19937 rng{seed};
+
+    Game() { enemyData.load("data/enemies.json"); }
 
     Piece make(const Shape& shape) {
         Piece p;
@@ -35,6 +42,16 @@ struct Game {
         discard.clear();
         addons.clear();
         tileUpgrades.clear();
+        remainingFights = enemyData.fights;
+        for (auto& [act, pools] : remainingFights) {
+            (void)act;
+            std::shuffle(pools.easy.begin(), pools.easy.end(), rng);
+            std::shuffle(pools.hard.begin(), pools.hard.end(), rng);
+            std::shuffle(pools.elite.begin(), pools.elite.end(), rng);
+            std::shuffle(pools.boss.begin(), pools.boss.end(), rng);
+        }
+        currentAct = 1;
+        normalFightsStarted = 0;
         board = Board{};
         hp = 1000;
         money = 0;
@@ -45,6 +62,22 @@ struct Game {
         for (const auto& s : STARTING_ADDONS) addons.push_back(make(s));
         map.generate(rng);
         drawTurn();
+    }
+    std::vector<std::string> chooseFight(bool boss = false, bool elite = false) {
+        auto original = enemyData.fights.find(currentAct);
+        auto remaining = remainingFights.find(currentAct);
+        if (original == enemyData.fights.end() || remaining == remainingFights.end())
+            throw std::runtime_error("Missing enemy fight pool for act " + std::to_string(currentAct));
+        auto& source = boss ? original->second.boss : elite ? original->second.elite :
+            normalFightsStarted < 3 ? original->second.easy : original->second.hard;
+        auto& pool = boss ? remaining->second.boss : elite ? remaining->second.elite :
+            normalFightsStarted < 3 ? remaining->second.easy : remaining->second.hard;
+        if (pool.empty()) { pool = source; std::shuffle(pool.begin(), pool.end(), rng); }
+        if (pool.empty()) throw std::runtime_error("Enemy fight pool is empty for act " + std::to_string(currentAct));
+        auto fight = std::move(pool.back());
+        pool.pop_back();
+        if (!boss && !elite) ++normalFightsStarted;
+        return fight;
     }
     void startFight() {
         drawPile.insert(drawPile.end(), std::make_move_iterator(hand.begin()), std::make_move_iterator(hand.end()));
@@ -68,8 +101,9 @@ struct Game {
         std::shuffle(drawPile.begin(), drawPile.end(), rng);
         drawTurn();
     }
-    void drawTurn() {
-        size_t drawTarget = hand.size() + DRAW_PER_TURN;
+    void drawTurn(int drawLess = 0) {
+        size_t drawCount = static_cast<size_t>(std::max(0, DRAW_PER_TURN - drawLess));
+        size_t drawTarget = hand.size() + drawCount;
         while (hand.size() < drawTarget) {
             if (drawPile.empty()) {
                 if (discard.empty()) break;
@@ -83,7 +117,7 @@ struct Game {
             if (noTax) ++drawTarget;
         }
     }
-    void endTurn(bool holdUnplaced = false) {
+    void endTurn(bool holdUnplaced = false, int drawLess = 0) {
         std::vector<Piece> kept;
         for (auto& p : hand) {
             p.cannotPlaceThisTurn = false;
@@ -92,7 +126,7 @@ struct Game {
         }
         hand = std::move(kept);
         board.clearPieces();
-        drawTurn();
+        drawTurn(drawLess);
     }
     // don't keep this pointer around: adding to the deck can move pieces
     Piece* find(int id) {

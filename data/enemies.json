@@ -1,0 +1,2702 @@
+{
+  "enemies": {
+    "a1_normal_1": {
+      "hp": 700,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rubble Guard Setup",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble Guard Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 140,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 90,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Crushing Field",
+          "effects": [
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_normal_2": {
+      "hp": 600,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Mender Setup",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Mender Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 80,
+              "target": "self"
+            },
+            {
+              "type": "heal",
+              "amount": 20,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Not Here",
+          "effects": [
+            {
+              "type": "not_here",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_normal_3": {
+      "hp": 750,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Tax Collector Setup",
+          "effects": [
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tax Collector Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "block",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Not That",
+          "effects": [
+            {
+              "type": "not_that",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_normal_4": {
+      "hp": 680,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Twister Setup",
+          "effects": [
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Twister Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Maybe Later",
+          "effects": [
+            {
+              "type": "maybe_next_time",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_normal_5": {
+      "hp": 800,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Thorn Crawler Setup",
+          "effects": [
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Thorn Crawler Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 150,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 105,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Lull",
+          "effects": [
+            {
+              "type": "sleep",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_normal_6": {
+      "hp": 650,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rageling Setup",
+          "effects": [
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rageling Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Turncoat",
+          "effects": [
+            {
+              "type": "charmed",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "traitor",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_elite_1": {
+      "hp": 1680,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Sponge Warden Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Sponge Warden Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 230,
+              "target": "self"
+            },
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a1_normal_1",
+              "hp": 580,
+              "damage": 105
+            }
+          ]
+        }
+      ]
+    },
+    "a1_elite_2": {
+      "hp": 1680,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Tile Breaker Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tile Breaker Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 230,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a1_normal_1",
+              "hp": 580,
+              "damage": 105
+            }
+          ]
+        }
+      ]
+    },
+    "a1_boss_1": {
+      "hp": 4700,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Auditor Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 40,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Auditor Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 340,
+              "target": "self"
+            },
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 505,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 270,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a1_boss_2": {
+      "hp": 4700,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Matriarch Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 40,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Matriarch Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 340,
+              "target": "self"
+            },
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 505,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 270,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_1": {
+      "hp": 800,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rubble Guard Setup",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble Guard Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 140,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 100,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Crushing Field",
+          "effects": [
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_2": {
+      "hp": 700,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Mender Setup",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Mender Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 80,
+              "target": "self"
+            },
+            {
+              "type": "heal",
+              "amount": 20,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Not Here",
+          "effects": [
+            {
+              "type": "not_here",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_3": {
+      "hp": 850,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Tax Collector Setup",
+          "effects": [
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tax Collector Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "block",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Not That",
+          "effects": [
+            {
+              "type": "not_that",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_4": {
+      "hp": 780,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Twister Setup",
+          "effects": [
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Twister Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Maybe Later",
+          "effects": [
+            {
+              "type": "maybe_next_time",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_5": {
+      "hp": 900,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Thorn Crawler Setup",
+          "effects": [
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Thorn Crawler Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 150,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Lull",
+          "effects": [
+            {
+              "type": "sleep",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_normal_6": {
+      "hp": 750,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rageling Setup",
+          "effects": [
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rageling Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Turncoat",
+          "effects": [
+            {
+              "type": "charmed",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "traitor",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_elite_1": {
+      "hp": 1860,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Sponge Warden Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Sponge Warden Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 250,
+              "target": "self"
+            },
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a2_normal_1",
+              "hp": 660,
+              "damage": 120
+            }
+          ]
+        }
+      ]
+    },
+    "a2_elite_2": {
+      "hp": 1860,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Tile Breaker Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tile Breaker Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 250,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a2_normal_1",
+              "hp": 660,
+              "damage": 120
+            }
+          ]
+        }
+      ]
+    },
+    "a2_boss_1": {
+      "hp": 5200,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Auditor Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 45,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Auditor Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 380,
+              "target": "self"
+            },
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 550,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 300,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a2_boss_2": {
+      "hp": 5200,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Matriarch Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 45,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Matriarch Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 380,
+              "target": "self"
+            },
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 550,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 300,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_1": {
+      "hp": 900,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rubble Guard Setup",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble Guard Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 140,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 110,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Crushing Field",
+          "effects": [
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_2": {
+      "hp": 800,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Mender Setup",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Mender Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 80,
+              "target": "self"
+            },
+            {
+              "type": "heal",
+              "amount": 20,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Not Here",
+          "effects": [
+            {
+              "type": "not_here",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_3": {
+      "hp": 950,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Tax Collector Setup",
+          "effects": [
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tax Collector Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "block",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Not That",
+          "effects": [
+            {
+              "type": "not_that",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_4": {
+      "hp": 880,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Twister Setup",
+          "effects": [
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Twister Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Maybe Later",
+          "effects": [
+            {
+              "type": "maybe_next_time",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_5": {
+      "hp": 1000,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Thorn Crawler Setup",
+          "effects": [
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Thorn Crawler Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 150,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 135,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Lull",
+          "effects": [
+            {
+              "type": "sleep",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_normal_6": {
+      "hp": 850,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rageling Setup",
+          "effects": [
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rageling Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Turncoat",
+          "effects": [
+            {
+              "type": "charmed",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "traitor",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_elite_1": {
+      "hp": 2040,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Sponge Warden Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Sponge Warden Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 270,
+              "target": "self"
+            },
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a3_normal_1",
+              "hp": 740,
+              "damage": 135
+            }
+          ]
+        }
+      ]
+    },
+    "a3_elite_2": {
+      "hp": 2040,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Tile Breaker Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tile Breaker Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 270,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a3_normal_1",
+              "hp": 740,
+              "damage": 135
+            }
+          ]
+        }
+      ]
+    },
+    "a3_boss_1": {
+      "hp": 5700,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Auditor Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 50,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Auditor Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 420,
+              "target": "self"
+            },
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 595,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 330,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a3_boss_2": {
+      "hp": 5700,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Matriarch Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 50,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Matriarch Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 420,
+              "target": "self"
+            },
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 595,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 330,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_1": {
+      "hp": 1000,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rubble Guard Setup",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble Guard Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 140,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rubble",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            },
+            {
+              "type": "debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Crushing Field",
+          "effects": [
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_2": {
+      "hp": 900,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Mender Setup",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Mender Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 80,
+              "target": "self"
+            },
+            {
+              "type": "heal",
+              "amount": 20,
+              "target": "all"
+            }
+          ]
+        },
+        {
+          "name": "Not Here",
+          "effects": [
+            {
+              "type": "not_here",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_3": {
+      "hp": 1050,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Tax Collector Setup",
+          "effects": [
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tax Collector Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "block",
+              "amount": 120,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Not That",
+          "effects": [
+            {
+              "type": "not_that",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_4": {
+      "hp": 980,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Twister Setup",
+          "effects": [
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Twister Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 120,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Maybe Later",
+          "effects": [
+            {
+              "type": "maybe_next_time",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_5": {
+      "hp": 1100,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Thorn Crawler Setup",
+          "effects": [
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Thorn Crawler Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 150,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 150,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Lull",
+          "effects": [
+            {
+              "type": "sleep",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_normal_6": {
+      "hp": 950,
+      "start": [
+        0,
+        1
+      ],
+      "moves": [
+        {
+          "name": "Rageling Setup",
+          "effects": [
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Rageling Pressure",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 130,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Turncoat",
+          "effects": [
+            {
+              "type": "charmed",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "traitor",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_elite_1": {
+      "hp": 2220,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Sponge Warden Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Sponge Warden Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 290,
+              "target": "self"
+            },
+            {
+              "type": "massive_debuff_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a4_normal_1",
+              "hp": 820,
+              "damage": 150
+            }
+          ]
+        }
+      ]
+    },
+    "a4_elite_2": {
+      "hp": 2220,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "Tile Breaker Ward",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 180,
+              "target": "all"
+            },
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Tile Breaker Break",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 290,
+              "target": "self"
+            },
+            {
+              "type": "cancel_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Call a Lesser",
+          "effects": [
+            {
+              "type": "summon",
+              "amount": 1,
+              "target": "self",
+              "name": "a4_normal_1",
+              "hp": 820,
+              "damage": 150
+            }
+          ]
+        }
+      ]
+    },
+    "a4_boss_1": {
+      "hp": 6200,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Auditor Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 55,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Auditor Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 460,
+              "target": "self"
+            },
+            {
+              "type": "draw_less",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 640,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 360,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "a4_boss_2": {
+      "hp": 6200,
+      "boss": true,
+      "start": [
+        0
+      ],
+      "moves": [
+        {
+          "name": "The Matriarch Forecast",
+          "effects": [
+            {
+              "type": "tricky",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "buff",
+              "amount": 55,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "The Matriarch Strike",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 460,
+              "target": "self"
+            },
+            {
+              "type": "no_rotate",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Buff Audit",
+          "effects": [
+            {
+              "type": "block",
+              "amount": 220,
+              "target": "all"
+            },
+            {
+              "type": "enraged",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "phase_two_moves": [
+        {
+          "name": "Final Reckoning",
+          "effects": [
+            {
+              "type": "attack",
+              "amount": 640,
+              "target": "self"
+            },
+            {
+              "type": "thorns_squares",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Last Appeal",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 8,
+              "target": "self"
+            },
+            {
+              "type": "whatever_it_takes",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name": "Clean Slate",
+          "effects": [
+            {
+              "type": "cleanse",
+              "amount": 1,
+              "target": "self"
+            },
+            {
+              "type": "attack",
+              "amount": 360,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "fights": {
+    "act1": {
+      "easy": [
+        [
+          "a1_normal_1",
+          "a1_normal_2"
+        ],
+        [
+          "a1_normal_2",
+          "a1_normal_3"
+        ],
+        [
+          "a1_normal_3",
+          "a1_normal_4"
+        ],
+        [
+          "a1_normal_4",
+          "a1_normal_5"
+        ],
+        [
+          "a1_normal_5",
+          "a1_normal_6"
+        ]
+      ],
+      "hard": [
+        [
+          "a1_normal_1",
+          "a1_normal_2",
+          "a1_normal_3"
+        ],
+        [
+          "a1_normal_2",
+          "a1_normal_3",
+          "a1_normal_4"
+        ],
+        [
+          "a1_normal_3",
+          "a1_normal_4",
+          "a1_normal_5"
+        ],
+        [
+          "a1_normal_4",
+          "a1_normal_5",
+          "a1_normal_6"
+        ],
+        [
+          "a1_normal_5",
+          "a1_normal_6",
+          "a1_normal_1"
+        ],
+        [
+          "a1_normal_6",
+          "a1_normal_1",
+          "a1_normal_2"
+        ],
+        [
+          "a1_normal_1",
+          "a1_normal_3",
+          "a1_normal_5"
+        ],
+        [
+          "a1_normal_2",
+          "a1_normal_4",
+          "a1_normal_6"
+        ]
+      ],
+      "elite": [
+        [
+          "a1_elite_1",
+          "a1_normal_3"
+        ],
+        [
+          "a1_elite_2",
+          "a1_normal_4"
+        ]
+      ],
+      "boss": [
+        [
+          "a1_boss_1",
+          "a1_normal_5"
+        ],
+        [
+          "a1_boss_2",
+          "a1_normal_6"
+        ]
+      ]
+    },
+    "act2": {
+      "easy": [
+        [
+          "a2_normal_1",
+          "a2_normal_2"
+        ],
+        [
+          "a2_normal_2",
+          "a2_normal_3"
+        ],
+        [
+          "a2_normal_3",
+          "a2_normal_4"
+        ],
+        [
+          "a2_normal_4",
+          "a2_normal_5"
+        ],
+        [
+          "a2_normal_5",
+          "a2_normal_6"
+        ]
+      ],
+      "hard": [
+        [
+          "a2_normal_1",
+          "a2_normal_2",
+          "a2_normal_3"
+        ],
+        [
+          "a2_normal_2",
+          "a2_normal_3",
+          "a2_normal_4"
+        ],
+        [
+          "a2_normal_3",
+          "a2_normal_4",
+          "a2_normal_5"
+        ],
+        [
+          "a2_normal_4",
+          "a2_normal_5",
+          "a2_normal_6"
+        ],
+        [
+          "a2_normal_5",
+          "a2_normal_6",
+          "a2_normal_1"
+        ],
+        [
+          "a2_normal_6",
+          "a2_normal_1",
+          "a2_normal_2"
+        ],
+        [
+          "a2_normal_1",
+          "a2_normal_3",
+          "a2_normal_5"
+        ],
+        [
+          "a2_normal_2",
+          "a2_normal_4",
+          "a2_normal_6"
+        ]
+      ],
+      "elite": [
+        [
+          "a2_elite_1",
+          "a2_normal_3"
+        ],
+        [
+          "a2_elite_2",
+          "a2_normal_4"
+        ]
+      ],
+      "boss": [
+        [
+          "a2_boss_1",
+          "a2_normal_5"
+        ],
+        [
+          "a2_boss_2",
+          "a2_normal_6"
+        ]
+      ]
+    },
+    "act3": {
+      "easy": [
+        [
+          "a3_normal_1",
+          "a3_normal_2"
+        ],
+        [
+          "a3_normal_2",
+          "a3_normal_3"
+        ],
+        [
+          "a3_normal_3",
+          "a3_normal_4"
+        ],
+        [
+          "a3_normal_4",
+          "a3_normal_5"
+        ],
+        [
+          "a3_normal_5",
+          "a3_normal_6"
+        ]
+      ],
+      "hard": [
+        [
+          "a3_normal_1",
+          "a3_normal_2",
+          "a3_normal_3"
+        ],
+        [
+          "a3_normal_2",
+          "a3_normal_3",
+          "a3_normal_4"
+        ],
+        [
+          "a3_normal_3",
+          "a3_normal_4",
+          "a3_normal_5"
+        ],
+        [
+          "a3_normal_4",
+          "a3_normal_5",
+          "a3_normal_6"
+        ],
+        [
+          "a3_normal_5",
+          "a3_normal_6",
+          "a3_normal_1"
+        ],
+        [
+          "a3_normal_6",
+          "a3_normal_1",
+          "a3_normal_2"
+        ],
+        [
+          "a3_normal_1",
+          "a3_normal_3",
+          "a3_normal_5"
+        ],
+        [
+          "a3_normal_2",
+          "a3_normal_4",
+          "a3_normal_6"
+        ]
+      ],
+      "elite": [
+        [
+          "a3_elite_1",
+          "a3_normal_3"
+        ],
+        [
+          "a3_elite_2",
+          "a3_normal_4"
+        ]
+      ],
+      "boss": [
+        [
+          "a3_boss_1",
+          "a3_normal_5"
+        ],
+        [
+          "a3_boss_2",
+          "a3_normal_6"
+        ]
+      ]
+    },
+    "act4": {
+      "easy": [
+        [
+          "a4_normal_1",
+          "a4_normal_2"
+        ],
+        [
+          "a4_normal_2",
+          "a4_normal_3"
+        ],
+        [
+          "a4_normal_3",
+          "a4_normal_4"
+        ],
+        [
+          "a4_normal_4",
+          "a4_normal_5"
+        ],
+        [
+          "a4_normal_5",
+          "a4_normal_6"
+        ]
+      ],
+      "hard": [
+        [
+          "a4_normal_1",
+          "a4_normal_2",
+          "a4_normal_3"
+        ],
+        [
+          "a4_normal_2",
+          "a4_normal_3",
+          "a4_normal_4"
+        ],
+        [
+          "a4_normal_3",
+          "a4_normal_4",
+          "a4_normal_5"
+        ],
+        [
+          "a4_normal_4",
+          "a4_normal_5",
+          "a4_normal_6"
+        ],
+        [
+          "a4_normal_5",
+          "a4_normal_6",
+          "a4_normal_1"
+        ],
+        [
+          "a4_normal_6",
+          "a4_normal_1",
+          "a4_normal_2"
+        ],
+        [
+          "a4_normal_1",
+          "a4_normal_3",
+          "a4_normal_5"
+        ],
+        [
+          "a4_normal_2",
+          "a4_normal_4",
+          "a4_normal_6"
+        ]
+      ],
+      "elite": [
+        [
+          "a4_elite_1",
+          "a4_normal_3"
+        ],
+        [
+          "a4_elite_2",
+          "a4_normal_4"
+        ]
+      ],
+      "boss": [
+        [
+          "a4_boss_1",
+          "a4_normal_5"
+        ],
+        [
+          "a4_boss_2",
+          "a4_normal_6"
+        ]
+      ]
+    }
+  }
+}

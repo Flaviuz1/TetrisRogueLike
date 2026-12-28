@@ -36,9 +36,9 @@ bool placeGreedy(Board& board, Piece& piece) {
     return true;
 }
 
-FightStats playFight(Game& game, bool boss) {
+FightStats playFight(Game& game, bool boss, const std::vector<std::string>& enemyIds) {
     Combat combat;
-    if (boss) combat.startBossFight(); else combat.startFight1();
+    for (const std::string& id : enemyIds) combat.enemies.push_back(game.enemyData.makeEnemy(id, game.rng));
     int startHp = game.hp;
     FightStats stats;
     for (int turn = 0; turn < SIM_FIGHT_TURN_LIMIT && game.hp > 0 && !combat.won(); ++turn) {
@@ -52,7 +52,9 @@ FightStats playFight(Game& game, bool boss) {
         if (!combat.won() && game.hp > 0) {
             combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled);
         }
-        game.endTurn(false);
+        int drawLess = combat.drawLessNextTurn;
+        combat.drawLessNextTurn = 0;
+        game.endTurn(false, drawLess);
     }
     stats.won = combat.won() && game.hp > 0;
     stats.hpLost = std::max(0, startHp - game.hp);
@@ -84,7 +86,9 @@ RunStats playRun(unsigned int seed) {
         current = node->id;
         if (node->type == MapNodeType::Fight || node->type == MapNodeType::Boss) {
             game.startFight();
-            FightStats fight = playFight(game, node->type == MapNodeType::Boss);
+            bool boss = node->type == MapNodeType::Boss;
+            std::vector<std::string> ids = game.chooseFight(boss);
+            FightStats fight = playFight(game, boss, ids);
             ++stats.fights;
             stats.turns += fight.turns;
             stats.hpLost += fight.hpLost;

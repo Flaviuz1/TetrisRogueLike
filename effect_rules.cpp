@@ -11,13 +11,13 @@ void BoardScene::applyScoringEffects() {
             if (slot.pieceMod == PieceMod::Bribe) bribePieces.insert(slot.pieceId);
         }
         if (cleanseAll) for (int i = 0; i < static_cast<int>(combat.enemies.size()); ++i) combat.cleanse(i);
-        for (int id : vodkaPieces) {
+        for (size_t unused = 0; unused < vodkaPieces.size(); ++unused) {
             int target = randomLivingEnemy();
             if (target >= 0) combat.cleanse(target);
         }
 
         std::vector<std::pair<StatusType, int>> spongeStatuses;
-        for (int id : bribePieces) {
+        for (size_t unused = 0; unused < bribePieces.size(); ++unused) {
             int target = randomLivingEnemy();
             if (target >= 0) combat.addStatus(target, StatusType::Traitor);
         }

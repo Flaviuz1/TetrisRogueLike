@@ -1,7 +1,11 @@
 // Build ONLY this file: the other .cpp files are included from here.
 #include "map_scene.cpp"
+#include <exception>
+#include <iostream>
 
 int main() {
+    try {
+    Game game; // validates required game data before opening a window
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(1280, 720, "My game");
     SetTargetFPS(60);
@@ -9,7 +13,6 @@ int main() {
 
     RenderTexture2D canvas = LoadRenderTexture(SCREEN_W, SCREEN_H);
 
-    Game game;
     Scenes scenes;
     scenes.push(std::make_unique<MapScene>(game));
     scenes.apply();
@@ -46,4 +49,8 @@ int main() {
     UnloadRenderTexture(canvas);
     CloseWindow();
     return 0;
+    } catch (const std::exception& error) {
+        std::cerr << "Game startup failed: " << error.what() << '\n';
+        return 1;
+    }
 }

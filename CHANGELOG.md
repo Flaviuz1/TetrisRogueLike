@@ -16,3 +16,10 @@
 - Expanded `tests.cpp` into a no-window suite for status application/ticking, Charm, Cleanse, damage modifiers, Block, Traitor, Sleep, scoring, and map generation over 1,000 seeds.
 - Added `sim.cpp`, a greedy placement bot that runs fights and complete map routes without a window.
 - Baseline over 100 seeds: win rate 100%, 4.04 turns per fight, 393.28 HP lost per simulated act. These early values are provisional; M3/M4 data and M10 balance work will replace the baseline.
+## M3 — Enemies as data
+
+- Added the upstream nlohmann single header and `data/enemies.json`; startup validates unknown enemy ids, move types, summon names, start indices, and fight pool sizes before opening a window.
+- Added four act pools with six normal enemies, two elites, two bosses, five unique easy fights, eight unique hard fights, and boss phase two loops.
+- Enemy moves now hold and execute multiple effects, including damage, healing, block, attack buffs, player draw/rotation pressure, tile debuffs, summons, and statuses.
+- Runs draw fights without replacement and refill a pool only after it empties. The first three normal fights use easy pools; later normal fights use hard pools.
+- Tests cover data load, every supported effect type, boss phase changes, and pool progression. Game, tests, and simulator compile; game launch succeeds.
