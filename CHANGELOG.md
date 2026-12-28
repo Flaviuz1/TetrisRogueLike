@@ -11,3 +11,8 @@
 - Split reward, effect rule, tooltip, and debug code out of `board_scene.cpp`; F1 toggles debug tools, off by default.
 - Ignored generated executable and screenshot files.
 - Added initial no-window smoke tests for Charm and Cleanse.
+## M2 — Tests and simulator
+
+- Expanded `tests.cpp` into a no-window suite for status application/ticking, Charm, Cleanse, damage modifiers, Block, Traitor, Sleep, scoring, and map generation over 1,000 seeds.
+- Added `sim.cpp`, a greedy placement bot that runs fights and complete map routes without a window.
+- Baseline over 100 seeds: win rate 100%, 4.04 turns per fight, 393.28 HP lost per simulated act. These early values are provisional; M3/M4 data and M10 balance work will replace the baseline.

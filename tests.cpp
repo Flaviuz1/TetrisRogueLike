@@ -1,6 +1,7 @@
 #include "board.cpp"
 #include "combat.cpp"
 #include "scoring.cpp"
+#include "map.cpp"
 #include <cstdlib>
 #include <iostream>
 
@@ -33,7 +34,87 @@ int main() {
     require(!combat.enemies[0].has(StatusType::Traitor), "cleanse removes Traitor");
     require(combat.enemies[0].amount(StatusType::Vulnerable) == 2, "cleanse preserves enemy debuffs");
 
-    std::cout << "All smoke tests passed.\n";
+    for (int type = 0; type <= static_cast<int>(StatusType::Traitor); ++type) {
+        Enemy statusTarget{"Status target", 100, 100, 10};
+        statusTarget.apply(static_cast<StatusType>(type), 2);
+        require(statusTarget.has(static_cast<StatusType>(type)), "every status can be applied");
+    }
+    Enemy ticking{"Ticking", 100, 100, 10};
+    ticking.apply(StatusType::Weak, 3);
+    ticking.apply(StatusType::Sponge, 2);
+    ticking.apply(StatusType::Vulnerable, 1);
+    ticking.tickStatuses();
+    require(ticking.amount(StatusType::Weak) == 2, "Weak ticks by one");
+    require(ticking.amount(StatusType::Sponge) == 1, "Sponge ticks by one");
+    require(!ticking.has(StatusType::Vulnerable), "one-turn Vulnerable expires");
+
+    Enemy modifiers{"Modifiers", 100, 100, 20};
+    modifiers.apply(StatusType::Weak);
+    modifiers.apply(StatusType::Enraged);
+    require(modifiers.nextAttackDamage() == 15, "Weak then Enraged scale attack damage");
+    modifiers.apply(StatusType::Sponge, 2);
+    modifiers.apply(StatusType::Vulnerable);
+    require(!modifiers.has(StatusType::Vulnerable), "Sponge blocks new statuses");
+    modifiers.remove(StatusType::Sponge);
+    modifiers.apply(StatusType::Block, 10);
+    modifiers.apply(StatusType::Vulnerable);
+    Combat damageCombat;
+    damageCombat.enemies = {modifiers};
+    damageCombat.damageEnemy(0, 20);
+    require(damageCombat.enemies[0].hp == 80, "Vulnerable increases damage and Block absorbs first");
+    require(!damageCombat.enemies[0].has(StatusType::Block), "Block is spent by next attack");
+    damageCombat.enemies = {{"Dying", 10, 10, 10}, {"Ally", 100, 100, 10}};
+    damageCombat.enemies[0].apply(StatusType::Traitor);
+    damageCombat.damageEnemy(0, 20);
+    require(damageCombat.enemies[1].hp == 80, "Traitor doubles overkill and spreads it");
+
+    Combat sleeping;
+    Enemy sleeper{"Sleeper", 100, 100, 10};
+    sleeper.moves = {{EnemyMoveType::Attack}};
+    sleeper.apply(StatusType::Sleep);
+    sleeping.enemies = {sleeper};
+    int sleepingHp = 100;
+    sleeping.enemyTurn(sleepingHp, board, hand, rng, effects);
+    require(sleeping.enemies[0].moveIndex == 0, "Sleep preserves the skipped move");
+    require(sleepingHp == 100, "Sleep prevents the enemy attack");
+
+    Board scoreBoard;
+    Piece strong;
+    strong.id = 1;
+    strong.cells = {{0, 0, SquareMod::Strong}};
+    scoreBoard.place(strong, {0, 0});
+    require(calculateScore(scoreBoard).chips == 4, "Strong doubles cell chips");
+    scoreBoard.clearPieces();
+    strong.cells = {{0, 0, SquareMod::None}, {1, 0, SquareMod::None}, {2, 0, SquareMod::None}, {3, 0, SquareMod::None}};
+    strong.cells[0].mod = SquareMod::TeamPlayer;
+    strong.cells[1].mod = SquareMod::None;
+    scoreBoard.place(strong, {0, 0});
+    require(calculateScore(scoreBoard).chips > 0, "Team Player neighbor scores");
+    scoreBoard.clearPieces();
+    for (Cell& cell : strong.cells) cell.mod = SquareMod::Couple;
+    scoreBoard.place(strong, {0, 0});
+    require(calculateScore(scoreBoard).multiplier == 4, "two Couples add two multiplier");
+
+    std::mt19937 mapRng{0};
+    for (int seed = 0; seed < 1000; ++seed) {
+        mapRng.seed(static_cast<unsigned int>(seed));
+        RunMap map;
+        map.generate(mapRng);
+        int shops = 0, labs = 0, rests = 0;
+        for (const MapNode& node : map.nodes) {
+            if (node.type == MapNodeType::Shop) ++shops;
+            if (node.type == MapNodeType::Lab) ++labs;
+            if (node.type == MapNodeType::Rest && node.floor > 1 && node.floor < MAP_FLOORS) ++rests;
+            if (node.floor == 1) require(node.type == MapNodeType::Fight, "map floor one is Fight");
+            if (node.floor == MAP_FLOORS) require(node.type == MapNodeType::Rest, "map floor twelve is Rest");
+            if (node.floor == MAP_BOSS_FLOOR) require(node.type == MapNodeType::Boss, "map ends with Boss");
+            for (int next : node.next) require(map.find(next) != nullptr, "map edge destination exists");
+        }
+        require(shops >= MAP_MIN_SHOPS && labs >= MAP_MIN_LABS && rests >= MAP_MIN_RANDOM_RESTS,
+                "map has minimum node types");
+    }
+
+    std::cout << "All tests passed.\n";
     return 0;
 }
 
