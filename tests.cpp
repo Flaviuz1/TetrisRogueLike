@@ -2,10 +2,12 @@
 #include "combat.cpp"
 #include "enemy_data.cpp"
 #include "game.cpp"
+#include "save_game.cpp"
 #include "scoring.cpp"
 #include "map.cpp"
 #include <cstdlib>
 #include <iostream>
+#include <cstdio>
 
 void require(bool condition, const char* message) {
     if (!condition) {
@@ -258,6 +260,23 @@ int main() {
     require(acts.tileUpgrades[0].at.x == 0 && acts.tileUpgrades[0].at.y == 0, "tile upgrade position survives board growth");
     acts.advanceAct(); acts.advanceAct();
     require(acts.currentAct == 4 && acts.board.size == 7, "fourth act grows board to seven");
+
+    Game saveSource;
+    saveSource.rng.seed(719);
+    saveSource.newRun(CLASSIC_DECK);
+    saveSource.map.currentNode = 4;
+    saveSource.money = 123;
+    saveSource.addRelic("ruler");
+    saveRun(saveSource, 5);
+    Game saveTarget;
+    int pendingNode = -1;
+    require(loadRun(saveTarget, pendingNode), "Continue loads a saved run");
+    require(pendingNode == 5 && saveTarget.map.currentNode == 4, "save restores the entered map node");
+    require(saveTarget.money == 123 && saveTarget.hasRelic("ruler"), "save restores run resources and relics");
+    require(saveTarget.drawPile.size() == saveSource.drawPile.size() && saveTarget.hand.size() == saveSource.hand.size(),
+            "save restores deck and hand sizes");
+    require(saveTarget.rng() == saveSource.rng(), "save restores exact RNG state");
+    std::remove(RUN_SAVE_PATH);
 
     std::cout << "All tests passed.\n";
     return 0;

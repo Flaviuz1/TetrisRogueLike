@@ -9,6 +9,10 @@
 #include "relic_viewer.cpp"
 #include <unordered_set>
 
+std::unique_ptr<Scene> createPauseScene(Game& game);
+std::unique_ptr<Scene> createRunSummaryScene(Game& game, bool won);
+void unlockAscension(int completed);
+
 constexpr int HOLD_EM_MIN_UNPLACED = 2;
 constexpr int CHARISMA_BASE_CHANCE = 10;
 constexpr int SLEEPING_PILLS_BASE_CHANCE = 50;
@@ -30,6 +34,28 @@ constexpr int EFFECT_TOOLTIP_WIDTH = 560;
 constexpr int EFFECT_TOOLTIP_PADDING = 14;
 constexpr int EFFECT_TOOLTIP_MOUSE_GAP = 18;
 constexpr int EFFECT_TOOLTIP_SCREEN_MARGIN = 12;
+constexpr int ASCENSION_ENEMY_HP_LEVEL = 1;
+constexpr int ASCENSION_ENEMY_HP_PERCENT = 10;
+constexpr int ASCENSION_ENEMY_DAMAGE_LEVEL = 2;
+constexpr int ASCENSION_ENEMY_DAMAGE_PERCENT = 10;
+constexpr int ASCENSION_START_BLOCK_LEVEL = 5;
+constexpr int ASCENSION_START_BLOCK = 100;
+constexpr int ASCENSION_START_RAGE_LEVEL = 8;
+constexpr float SCORE_CELL_ANIMATION_SECONDS = 0.09f;
+constexpr float SCORE_ANIMATION_MIN_SECONDS = 0.5f;
+
+inline Texture2D enemyTexture(const std::string& id) {
+    static std::map<std::string, Texture2D> textures;
+    if (textures.contains(id)) return textures[id];
+    std::string path = "assets/enemies/" + id + ".png";
+    Texture2D texture{};
+    if (FileExists(path.c_str())) {
+        texture = LoadTexture(path.c_str());
+        SetTextureFilter(texture, TEXTURE_FILTER_POINT);
+    }
+    textures[id] = texture;
+    return texture;
+}
 
 #include "reward_scene.cpp"
 class FightResultScene : public Scene {
@@ -42,14 +68,18 @@ public:
     void update(Scenes& scenes) override {
         if (IsKeyPressed(KEY_ENTER) || clicked(RESULT_BUTTON)) {
             bool finalBoss = victory && boss && game.currentAct == MAX_ACTS;
-            if (!victory) game.newRun(CLASSIC_DECK);
-            else if (elite || boss) {
+            if (victory && (elite || boss)) {
                 std::string relic = game.randomRelicId();
                 if (!relic.empty()) game.addRelic(relic);
             }
+            if (!victory || finalBoss) {
+                if (finalBoss) unlockAscension(game.ascension);
+                scenes.push(createRunSummaryScene(game, victory));
+                scenes.pop();
+                return;
+            }
             if (victory && boss && game.currentAct < MAX_ACTS) game.advanceAct();
-            else if (victory && boss) game.newRun(CLASSIC_DECK);
-            if (victory && !finalBoss) scenes.push(std::make_unique<FightRewardScene>(game));
+            scenes.push(std::make_unique<FightRewardScene>(game));
             scenes.pop();
         }
     }
@@ -72,6 +102,9 @@ class BoardScene : public Scene {
     int debugMove = 0;
     bool pendingHoldUnplaced = false;
     bool debugVisible = false;
+    bool scoringAnimation = false;
+    float scoreElapsed = 0;
+    ScoreResult stagedScore;
 
     int randomLivingEnemy() {
         std::vector<int> alive;
@@ -150,7 +183,13 @@ class BoardScene : public Scene {
     }
     void endTurn(Scenes& scenes) {
         bool effectsEnabled = game.effectsEnabled;
-        ScoreResult score = calculateScore(game.board, &game.rng, effectsEnabled, &game.relics, combat.turn, &game.relicData);
+        stagedScore = calculateScore(game.board, &game.rng, effectsEnabled, &game.relics, combat.turn, &game.relicData);
+        scoreElapsed = 0;
+        scoringAnimation = true;
+        (void)scenes;
+    }
+    void resolveScore(Scenes& scenes, const ScoreResult& score) {
+        bool effectsEnabled = game.effectsEnabled;
         if (effectsEnabled) applyScoringEffects();
         int unplaced = 0;
         for (const Piece& piece : game.hand) if (!game.board.has(piece.id)) ++unplaced;
@@ -205,8 +244,18 @@ class BoardScene : public Scene {
         bossFight = boss;
         eliteFight = elite;
         combat.enemies.clear();
-        for (const std::string& id : game.chooseFight(bossFight, eliteFight))
-            combat.enemies.push_back(game.enemyData.makeEnemy(id, game.rng));
+        for (const std::string& id : game.chooseFight(bossFight, eliteFight)) {
+            Enemy enemy = game.enemyData.makeEnemy(id, game.rng);
+            if (game.ascension >= ASCENSION_ENEMY_HP_LEVEL) {
+                enemy.maxHp = (enemy.maxHp * (100 + ASCENSION_ENEMY_HP_PERCENT) + 99) / 100;
+                enemy.hp = enemy.maxHp;
+            }
+            if (game.ascension >= ASCENSION_ENEMY_DAMAGE_LEVEL)
+                enemy.damage = (enemy.damage * (100 + ASCENSION_ENEMY_DAMAGE_PERCENT) + 99) / 100;
+            if (game.ascension >= ASCENSION_START_BLOCK_LEVEL) enemy.apply(StatusType::Block, ASCENSION_START_BLOCK);
+            if (game.ascension >= ASCENSION_START_RAGE_LEVEL) enemy.apply(StatusType::Enraged);
+            combat.enemies.push_back(std::move(enemy));
+        }
         if (game.hasRelic("field_rations")) game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("field_rations"));
         if (game.hasRelic("relic_tarnished_badge")) game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("relic_tarnished_badge"));
         if (game.hasRelic("elite_memento")) game.money += game.relicValue("elite_memento");
@@ -225,6 +274,15 @@ public:
 
     void update(Scenes& scenes) override {
         if (finished) { scenes.pop(); return; }
+        if (scoringAnimation) {
+            if (IsKeyPressed(KEY_ESCAPE)) { scenes.push(createPauseScene(game)); return; }
+            float duration = std::max(SCORE_ANIMATION_MIN_SECONDS, stagedScore.cells.size() * SCORE_CELL_ANIMATION_SECONDS);
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_ENTER)) scoreElapsed = duration;
+            else scoreElapsed += GetFrameTime() * animationSpeedMultiplier();
+            if (scoreElapsed >= duration) { scoringAnimation = false; resolveScore(scenes, stagedScore); }
+            return;
+        }
+        if (IsKeyPressed(KEY_ESCAPE)) { scenes.push(createPauseScene(game)); return; }
         Vector2 mouse = GetMousePosition();
 
         if (pendingAttack > 0) {
@@ -237,7 +295,7 @@ public:
         }
 
         for (auto& p : game.hand)
-            if (p.id != dragged) p.animate();
+            if (p.id != dragged) p.animate(0.25f * animationSpeedMultiplier());
 
         if (!dragged) {
             if (IsKeyPressed(KEY_D) || clicked(DECK_VIEW_BUTTON)) {
@@ -306,14 +364,24 @@ public:
         DrawText(bossFight ? "Boss" : "Fight", 480, 25, 28, GRAY);
         for (size_t i = 0; i < combat.enemies.size(); ++i) {
             Rectangle box{ ENEMY_START_X + static_cast<float>(i) * (ENEMY_BOX_W + ENEMY_GAP), ENEMY_START_Y, ENEMY_BOX_W, ENEMY_BOX_H };
-            DrawRectangleRec(box, combat.enemies[i].hp > 0 ? DARKBLUE : DARKGRAY);
+            DrawRectangleRec(box, combat.enemies[i].hp > 0 ? DARKGRAY : BLACK);
             DrawRectangleLinesEx(box, 3, combat.enemies[i].hp > 0 ? WHITE : GRAY);
-            DrawText(TextFormat("Enemy %d: %s", static_cast<int>(i + 1), combat.enemies[i].intentionLabel()), static_cast<int>(box.x + 25), static_cast<int>(box.y + 25), 26, WHITE);
-            DrawText(TextFormat("HP: %d", combat.enemies[i].hp), static_cast<int>(box.x + 25), static_cast<int>(box.y + 85), 28, WHITE);
+            Texture2D portrait = enemyTexture(combat.enemies[i].name);
+            Rectangle portraitBox{box.x + 12, box.y + 40, 100, 100};
+            if (portrait.id != 0) {
+                Rectangle source{0, 0, static_cast<float>(portrait.width), static_cast<float>(portrait.height)};
+                DrawTexturePro(portrait, source, portraitBox, {0,0}, 0, WHITE);
+            } else {
+                DrawRectangleRec(portraitBox, GRAY);
+                DrawText(TextFormat("%c", static_cast<int>(combat.enemies[i].name.empty() ? '?' : combat.enemies[i].name[0])),
+                         static_cast<int>(portraitBox.x + 30), static_cast<int>(portraitBox.y + 25), 48, BLACK);
+            }
+            DrawText(TextFormat("%s", combat.enemies[i].name.c_str()), static_cast<int>(box.x + 125), static_cast<int>(box.y + 20), 21, WHITE);
+            DrawText(TextFormat("HP: %d", combat.enemies[i].hp), static_cast<int>(box.x + 125), static_cast<int>(box.y + 75), 24, WHITE);
             if (combat.enemies[i].has(StatusType::Tricky))
-                DrawText("Next: ???", static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 22, WHITE);
+                DrawText("Next: ???", static_cast<int>(box.x + 125), static_cast<int>(box.y + 115), 18, WHITE);
             else
-                DrawText(TextFormat("Next: %s %d", combat.enemies[i].intentionLabel(), combat.enemies[i].nextMoveAmount()), static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 22, WHITE);
+                DrawText(TextFormat("Next: %s %d", combat.enemies[i].intentionLabel(), combat.enemies[i].nextMoveAmount()), static_cast<int>(box.x + 125), static_cast<int>(box.y + 115), 18, WHITE);
             const Enemy& enemy = combat.enemies[i];
             std::string statusText;
             for (const Status& status : enemy.statuses) {
@@ -321,7 +389,7 @@ public:
                 statusText += status.label();
                 if (!status.isOnOff()) statusText += ":" + std::to_string(status.amount);
             }
-            if (!statusText.empty()) DrawText(statusText.c_str(), static_cast<int>(box.x + 15), static_cast<int>(box.y + 170), 17, YELLOW);
+            if (!statusText.empty()) DrawText(statusText.c_str(), static_cast<int>(box.x + 15), static_cast<int>(box.y + 165), 14, YELLOW);
         }
         DrawText(TextFormat("Incoming: %d", combat.incoming(game.relicValue("warm_cloak"))), 1480, 25, 24, ORANGE);
         if (pendingAttack > 0) {
@@ -345,6 +413,19 @@ public:
             int markerY = static_cast<int>(boardOrigin.y + y * BOARD_SQUARE + 22);
             DrawCircle(markerX, markerY, 12, BLACK);
             DrawText(TextFormat("%d", count), markerX - 6, markerY - 9, 18, WHITE);
+        }
+        if (scoringAnimation) {
+            float duration = std::max(SCORE_ANIMATION_MIN_SECONDS, stagedScore.cells.size() * SCORE_CELL_ANIMATION_SECONDS);
+            int visibleCells = std::min(static_cast<int>(stagedScore.cells.size()),
+                static_cast<int>(scoreElapsed / duration * stagedScore.cells.size()) + 1);
+            for (int i = 0; i < visibleCells; ++i) {
+                const ScoredCell& cell = stagedScore.cells[i];
+                float cellX = boardOrigin.x + (cell.at.x + 0.5f) * BOARD_SQUARE;
+                float cellY = boardOrigin.y + (cell.at.y + 0.5f) * BOARD_SQUARE;
+                DrawCircle(static_cast<int>(cellX), static_cast<int>(cellY), 17, Fade(BLACK, 0.7f));
+                DrawText(TextFormat("%d", cell.chips), static_cast<int>(cellX - 12), static_cast<int>(cellY - 10), 20, WHITE);
+            }
+            DrawText("Scoring... click or press Enter to skip", 650, 310, 28, WHITE);
         }
         drawEffectTooltip();
     }

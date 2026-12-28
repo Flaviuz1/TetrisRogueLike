@@ -2,6 +2,7 @@
 #include "board_scene.cpp"
 #include "event_scene.cpp"
 #include "shop_rest_scenes.cpp"
+#include "save_game.cpp"
 
 constexpr int MAP_STATUS_FONT_SIZE = 30;
 constexpr int MAP_LEGEND_FONT_SIZE = 22;
@@ -20,6 +21,7 @@ constexpr int MAP_LABEL_OFFSET_Y = 9;
 constexpr int MAP_FLOOR_X_OFFSET = 18;
 constexpr float MAP_MAX_SCROLL = MAP_VIEW_TOP + MAP_NODE_RADIUS + MAP_NODE_JITTER_MAX - MAP_BASE_Y +
                                  (MAP_BOSS_FLOOR - 1) * MAP_FLOOR_GAP;
+std::unique_ptr<Scene> createPauseScene(Game& game);
 
 static Vector2 mapNodePosition(const MapNode& node, float scrollOffset) {
     float x = MAP_LEFT + node.column * MAP_COLUMN_GAP + node.offsetX * MAP_NODE_OFFSET_SCALE;
@@ -57,6 +59,7 @@ public:
 class MapScene : public Scene {
     Game& game;
     float scrollOffset = 0;
+    int resumeNode = -1;
 
     void scrollToCurrentFloor() {
         const MapNode* current = game.map.find(game.map.currentNode);
@@ -73,6 +76,7 @@ class MapScene : public Scene {
     void enterNode(MapNode& node, Scenes& scenes) {
         game.map.currentNode = node.id;
         node.visited = true;
+        saveRun(game, node.id);
         switch (node.type) {
             case MapNodeType::Fight:
                 scenes.push(std::make_unique<BoardScene>(game));
@@ -99,10 +103,18 @@ class MapScene : public Scene {
     }
 
 public:
-    explicit MapScene(Game& game) : game(game) { game.newRun(CLASSIC_DECK); }
+    explicit MapScene(Game& game, bool createNewRun = true, int resumeNode = -1) : game(game), resumeNode(resumeNode) {
+        if (createNewRun) game.newRun(CLASSIC_DECK);
+    }
     void resume() override { scrollToCurrentFloor(); }
 
     void update(Scenes& scenes) override {
+        if (IsKeyPressed(KEY_ESCAPE)) { scenes.push(createPauseScene(game)); return; }
+        if (resumeNode >= 0) {
+            if (MapNode* node = game.map.find(resumeNode)) enterNode(*node, scenes);
+            resumeNode = -1;
+            return;
+        }
         if (IsKeyPressed(KEY_D) || clicked(DECK_VIEW_BUTTON)) {
             scenes.push(std::make_unique<DeckViewerScene>(game));
             return;
@@ -171,3 +183,5 @@ public:
         else DrawText("Choose a floor 1 fight", MAP_STATUS_X, MAP_STATUS_Y, MAP_STATUS_FONT_SIZE, WHITE);
     }
 };
+
+#include "run_scenes.cpp"

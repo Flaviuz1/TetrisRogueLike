@@ -62,7 +62,7 @@ public:
             Rectangle card{static_cast<float>(EVENT_CARD_X), static_cast<float>(EVENT_CARD_Y + i * (EVENT_CARD_H + EVENT_CARD_GAP)),
                            static_cast<float>(EVENT_CARD_W), static_cast<float>(EVENT_CARD_H)};
             bool affordable = canTake(choice);
-            DrawRectangleRec(card, affordable ? DARKBLUE : DARKGRAY);
+            DrawRectangleRec(card, affordable ? GRAY : DARKGRAY);
             DrawRectangleLinesEx(card, 2, affordable ? WHITE : GRAY);
             DrawText(choice.text.c_str(), static_cast<int>(card.x + 22), static_cast<int>(card.y + 16), 28, affordable ? WHITE : GRAY);
             DrawText(choice.description.c_str(), static_cast<int>(card.x + 22), static_cast<int>(card.y + 62), 20, LIGHTGRAY);

@@ -5,6 +5,8 @@
 
 constexpr int SHOP_REROLL_PRICE = 10;
 constexpr int SHOP_PERCENT_BASE = 100;
+constexpr int ASCENSION_SHOP_PRICE_LEVEL = 6;
+constexpr int ASCENSION_SHOP_PRICE_PERCENT = 25;
 constexpr int SHOP_CARD_COLUMNS = 6;
 constexpr int SHOP_CARD_X = 45;
 constexpr int SHOP_CARD_Y = 180;
@@ -25,6 +27,8 @@ class ShopScene : public Scene {
         if (game.hasRelic("coupon")) price = (price * (SHOP_PERCENT_BASE - game.relicValue("coupon")) + SHOP_PERCENT_BASE - 1) / SHOP_PERCENT_BASE;
         if (game.hasRelic("bargain_stamp") && !bargainStampUsed)
             price = (price * (SHOP_PERCENT_BASE - game.relicValue("bargain_stamp")) + SHOP_PERCENT_BASE - 1) / SHOP_PERCENT_BASE;
+        if (game.ascension >= ASCENSION_SHOP_PRICE_LEVEL)
+            price = (price * (SHOP_PERCENT_BASE + ASCENSION_SHOP_PRICE_PERCENT) + SHOP_PERCENT_BASE - 1) / SHOP_PERCENT_BASE;
         return price;
     }
     int rerollPrice() const { return game.hasRelic("loyalty_card") ? 0 : SHOP_REROLL_PRICE; }
@@ -99,7 +103,7 @@ public:
         for (const ShopOffer& offer : offers) {
             const ItemDefinition& item = game.itemData.get(offer.id);
             Rectangle card = cardRect(offer);
-            DrawRectangleRec(card, DARKBLUE);
+            DrawRectangleRec(card, GRAY);
             DrawRectangleLinesEx(card, 2, WHITE);
             const std::string& displayName = item.kind == "relic" ? game.relicData.get(item.id).name : item.id;
             DrawText(displayName.c_str(), static_cast<int>(card.x + 12), static_cast<int>(card.y + 22), 19, WHITE);

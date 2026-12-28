@@ -179,7 +179,7 @@ struct Board {
                     grid[y][x].tileEffect == TileEffect::MassiveDebuff || grid[y][x].tileEffect == TileEffect::Cancel ||
                     grid[y][x].tileEffect == TileEffect::Thorns;
                 Vector2 marker{r.x + r.width - TILE_EFFECT_MARKER_INSET, r.y + r.height - TILE_EFFECT_MARKER_INSET};
-                DrawCircleV(marker, TILE_EFFECT_MARKER_RADIUS, debuff ? RED : PURPLE);
+                DrawCircleV(marker, TILE_EFFECT_MARKER_RADIUS, debuff ? RED : GRAY);
                 DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), TILE_EFFECT_MARKER_RADIUS, WHITE);
             }
         }

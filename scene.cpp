@@ -5,6 +5,9 @@
 #include <memory>
 #include <vector>
 
+inline float& animationSpeedMultiplier() { static float speed = 1.0f; return speed; }
+inline bool& exitRequested() { static bool requested = false; return requested; }
+
 class Scenes;
 
 struct Scene {
@@ -37,6 +40,8 @@ public:
 
 // a clickable button, shared by any scene
 inline void drawButton(Rectangle r, const char* text, Color color) {
+    int gray = static_cast<int>(color.r * 0.299f + color.g * 0.587f + color.b * 0.114f);
+    color = {static_cast<unsigned char>(gray), static_cast<unsigned char>(gray), static_cast<unsigned char>(gray), color.a};
     bool hover = CheckCollisionPointRec(GetMousePosition(), r);
     DrawRectangleRec(r, hover ? ColorBrightness(color, 0.2f) : color);
     DrawText(text, (int)(r.x + (r.width - MeasureText(text, 30)) / 2), (int)(r.y + (r.height - 30) / 2), 30, WHITE);

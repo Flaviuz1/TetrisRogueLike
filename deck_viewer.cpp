@@ -79,15 +79,15 @@ public:
             std::string cellEffects;
             for (const Cell& cell : piece.cells) {
                 Rectangle cellRect{originX + cell.x * DECK_CELL_SIZE, originY + cell.y * DECK_CELL_SIZE, DECK_CELL_SIZE, DECK_CELL_SIZE};
-                DrawRectangleRec(cellRect, SKYBLUE);
+                DrawRectangleRec(cellRect, GRAY);
                 DrawRectangleLinesEx(cellRect, 1, BLACK);
                 if (cell.mod != SquareMod::None) {
                     if (!cellEffects.empty()) cellEffects += ", ";
                     cellEffects += cellEffectName(cell.mod);
                 }
             }
-            DrawText(TextFormat("Cells: %s", cellEffects.empty() ? "None" : cellEffects.c_str()), static_cast<int>(card.x + 150), static_cast<int>(card.y + 55), 16, YELLOW);
-            DrawText(TextFormat("Piece: %s", pieceEffectName(piece.mod)), static_cast<int>(card.x + 12), static_cast<int>(card.y + 150), 17, ORANGE);
+            DrawText(TextFormat("Cells: %s", cellEffects.empty() ? "None" : cellEffects.c_str()), static_cast<int>(card.x + 150), static_cast<int>(card.y + 55), 16, WHITE);
+            DrawText(TextFormat("Piece: %s", pieceEffectName(piece.mod)), static_cast<int>(card.x + 12), static_cast<int>(card.y + 150), 17, WHITE);
         }
         DrawText("Scroll to view all pieces", 80, SCREEN_H - 35, 18, GRAY);
     }

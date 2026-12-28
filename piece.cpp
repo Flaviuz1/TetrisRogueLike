@@ -108,7 +108,7 @@ struct Piece {
         return false;
     }
     void draw(float alpha = 1.0f) const {
-        const Color colors[] = { RED, ORANGE, GOLD, GREEN, SKYBLUE, PURPLE };
+        const Color colors[] = { DARKGRAY, GRAY, LIGHTGRAY, WHITE, GRAY, LIGHTGRAY };
         for (const auto& c : cells) {
             Rectangle r{ pos.x + c.x * size, pos.y + c.y * size, size, size };
             DrawRectangleRec(r, Fade(colors[id % 6], alpha));
@@ -116,14 +116,14 @@ struct Piece {
             if (c.mod != SquareMod::None) {
                 float radius = std::max(4.0f, size * CELL_EFFECT_MARKER_RADIUS_SCALE);
                 Vector2 marker{r.x + size - radius - CELL_EFFECT_MARKER_INSET, r.y + radius + CELL_EFFECT_MARKER_INSET};
-                DrawCircleV(marker, radius, SKYBLUE);
+                DrawCircleV(marker, radius, WHITE);
                 DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
             }
         }
         if (mod != PieceMod::None) {
             float radius = std::max(5.0f, size * PIECE_EFFECT_MARKER_RADIUS_SCALE);
             Vector2 marker{pos.x + radius + PIECE_EFFECT_MARKER_INSET, pos.y + radius + PIECE_EFFECT_MARKER_INSET};
-            DrawCircleV(marker, radius, ORANGE);
+            DrawCircleV(marker, radius, LIGHTGRAY);
             DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
         }
         if (cannotPlaceThisTurn) {

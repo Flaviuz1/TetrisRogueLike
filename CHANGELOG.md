@@ -61,3 +61,11 @@
 - Shared occupants can be removed independently, and shared tiles display their cell count. Rotation and flipping preserve per-cell effects.
 - Added tests for Stack, Phantom, three-cell capacity, independent removal, offboard scoring, and Levitate placement limits.
 - Game, tests, and simulator compile; test suite passes and game launch check succeeds.
+
+## M9 — Presentation, menus and saves
+
+- Added main menu, pause, settings (master volume, fullscreen, animation speed), win/loss summary, and ascension selection.
+- Added grayscale styling, larger enemy cards, optional point-filtered ssets/enemies/<id>.png art, and a letter placeholder when art is absent.
+- End-turn scoring now counts cell chips in scan order; click or Enter skips the animation.
+- Continue saves and restores the map node entry, deck, map, fight pools, upgrades, relics, resources, ascension, and exact RNG state.
+- Added ascensions 1–8 with one added rule per level. Tests cover save round-trip and exact RNG restore. Game compiles and launches; tests pass.

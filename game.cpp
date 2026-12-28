@@ -13,6 +13,10 @@
 constexpr int MAX_ACTS = 4;
 constexpr int REMOVE_PIECE_BASE_PRICE = 75;
 constexpr int REMOVE_PIECE_PRICE_STEP = 25;
+constexpr int ASCENSION_START_HP_STEP = 100;
+constexpr int ASCENSION_START_HP_FIRST_LEVEL = 3;
+constexpr int ASCENSION_DRAW_REDUCTION_LEVEL = 4;
+constexpr int ASCENSION_DRAW_REDUCTION = 1;
 
 struct Game {
     static constexpr int DRAW_PER_TURN = 4;
@@ -30,6 +34,7 @@ struct Game {
     RelicData relicData;
     std::map<int, EnemyFightPools> remainingFights;
     int currentAct = 1;
+    int ascension = 0;
     int normalFightsStarted = 0;
     std::vector<std::string> relics;
     std::vector<std::string> ownedEffects;
@@ -93,7 +98,7 @@ struct Game {
         currentAct = 1;
         normalFightsStarted = 0;
         board = Board{};
-        hp = 1000;
+        hp = std::max(400, HEAL_BASE_HP - std::max(0, ascension - ASCENSION_START_HP_FIRST_LEVEL + 1) * ASCENSION_START_HP_STEP);
         money = 0;
         effectsEnabled = true;
         nextId = 1;
@@ -116,9 +121,9 @@ struct Game {
         if (original == enemyData.fights.end() || remaining == remainingFights.end())
             throw std::runtime_error("Missing enemy fight pool for act " + std::to_string(currentAct));
         auto& source = boss ? original->second.boss : elite ? original->second.elite :
-            normalFightsStarted < 3 ? original->second.easy : original->second.hard;
+            normalFightsStarted < (ascension >= 7 ? 1 : 3) ? original->second.easy : original->second.hard;
         auto& pool = boss ? remaining->second.boss : elite ? remaining->second.elite :
-            normalFightsStarted < 3 ? remaining->second.easy : remaining->second.hard;
+            normalFightsStarted < (ascension >= 7 ? 1 : 3) ? remaining->second.easy : remaining->second.hard;
         if (pool.empty()) { pool = source; std::shuffle(pool.begin(), pool.end(), rng); }
         if (pool.empty()) throw std::runtime_error("Enemy fight pool is empty for act " + std::to_string(currentAct));
         auto fight = std::move(pool.back());
@@ -202,7 +207,8 @@ struct Game {
     }
     void drawTurn(int drawLess = 0) {
         int baseDraw = hasRelic("spare_hand") ? relicValue("spare_hand") : DRAW_PER_TURN;
-        size_t drawCount = static_cast<size_t>(std::max(0, baseDraw - drawLess));
+        int ascensionDrawLess = ascension >= ASCENSION_DRAW_REDUCTION_LEVEL ? ASCENSION_DRAW_REDUCTION : 0;
+        size_t drawCount = static_cast<size_t>(std::max(0, baseDraw - drawLess - ascensionDrawLess));
         size_t drawTarget = hand.size() + drawCount;
         while (hand.size() < drawTarget) {
             if (drawPile.empty()) {

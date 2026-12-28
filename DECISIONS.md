@@ -22,3 +22,7 @@ Relic IDs are unique per run; duplicate grants are ignored. Relic values and des
 ## M8
 
 Stack and Phantom each add one slot of capacity; together they permit three cells. Levitate is limited to one coordinate beyond any board edge, requires at least one inboard cell, and cannot overlap another offboard cell. An offboard cell contributes normal cell scoring and connectivity depth, but not board occupancy, row, column, corner, or full-board checks.
+
+## M9
+
+Ascension rules are cumulative: A1 enemies gain 10% HP; A2 enemies gain 10% base damage; A3 starts at 900 HP (then 100 less per level through A8, with a 400 HP floor); A4 draws one fewer piece per turn; A5 enemies start with 100 Block; A6 shop prices rise 25%; A7 normal fights move to the hard pool after the first fight; A8 enemies start Enraged. A save is written immediately after selecting a map node and before the node scene begins, so Continue replays that node from its exact RNG state. Enemy art is loaded from ssets/enemies/<enemy id>.png; absent art uses a letter placeholder. Volume controls Raylib's master volume; animation speed affects hand movement and score timing.

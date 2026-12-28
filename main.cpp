@@ -7,17 +7,17 @@ int main() {
     try {
     Game game; // validates required game data before opening a window
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(1280, 720, "My game");
+    InitWindow(1280, 720, "Tetris Roguelike");
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);              // Esc is used by scenes
 
     RenderTexture2D canvas = LoadRenderTexture(SCREEN_W, SCREEN_H);
 
     Scenes scenes;
-    scenes.push(std::make_unique<MapScene>(game));
+    scenes.push(std::make_unique<MenuScene>(game));
     scenes.apply();
 
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && !exitRequested()) {
         if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
 
         // biggest 16:9 area that fits in the window, centred
