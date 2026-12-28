@@ -1,49 +1,40 @@
-# Phase 1: one playable fight
+# Phase 1: what's left
 
-Build in this order. Stop after each step so it can be tried.
+Already done and working: draw pile, hand, discard, seeded shuffle
+(`game.cpp`) and scoring (`scoring.cpp`, `calculateScore`). Reuse them.
+
 All mods stay `None`. No relics, map, shop or rewards yet.
 
-## 1. Draw pile, hand, discard
-- Starting deck has 8 pieces (add a second T to `CLASSIC_DECK`; give `FUNKY_DECK` its 8 as now).
-- Draw 4 each turn (a named variable, it will grow later).
-- When a turn ends, the whole hand is discarded and the board is emptied.
-- When the draw pile runs out, even mid-draw, shuffle the discards into it.
-- One `std::mt19937` with a stored seed for all randomness.
-- Rotate and flip are free.
+## Screen layout (1920x1080, placeholders only, no art)
 
-## 2. Scoring (`scoring.cpp`, pure functions)
-- Scan the board top-left to bottom-right, row by row. Each unvisited filled
-  square starts a group; explore it with **BFS** through edge-adjacent filled
-  squares (not DFS, so the distance is always the shortest one).
-- A square is worth `10 + 5 * d` chips, where `d` is its number of steps from
-  the group's start square. Make 10 and 5 named constants. (the start square is the one where the tl -> br scan reaches, not it's {0,0})
-- Mult = 1, +1 per full row, +1 per full column, +3 if the board is full.
-- Score = chips * mult.
-- Return the visit order and each square's chips, for a counting animation later.
-- Show chips x mult live while arranging.
+| Zone | x | y | Holds |
+|---|---|---|---|
+| Side panel | 0-400 | 0-1080 | HP, live chips x mult, draw/discard counts, End turn button |
+| Enemies | 400-1920 | 0-320 | a box per enemy with HP and damage (later: big heads) |
+| Board | 400-1920 | 320-820 | centred at x 1160, y 570; square size 70, so 7x7 fits |
+| Hand | 400-1920 | 820-1080 | the drawn pieces |
 
-Check these with a small test:
+- Keep these numbers as named constants in one new file, `layout.cpp`.
+- Money and settings will go in the side panel later.
+- Keep the `L` key lab and drag-to-lab zone for testing; put the zone at the
+  right edge of the board area.
 
-| Board (4x4) | Score |
-|---|---|
-| empty | 0 |
-| one O piece in the top-left | 60 x 1 = 60 |
-| top two rows filled | 160 x 3 = 480 |
-| whole board filled | 400 x 12 = 4800 |
-
-## 3. Combat
-- Player has 5000 HP, kept between fights.
-- Each enemy has HP and damage. Show both BEFORE the player arranges.
-- "End turn" button:
-  1. `incoming` = total damage of living enemies
+## 3. Combat (rules in their own file, no drawing code)
+- Player has 5000 HP, kept between fights, reset on a new run.
+- Each enemy has HP and damage, visible BEFORE the player arranges.
+- "End turn" (button and Enter):
+  1. `incoming` = total damage of enemies alive at the start of the turn
   2. `hp -= max(0, incoming - score)`
   3. `attack = max(0, score - incoming)`
-  4. If `attack > 0`, the player picks: focus one enemy, or split equally.
+  4. If HP is 0, the fight is lost.
+  5. If `attack > 0`, the player picks: click one enemy, or "Split equally".
      Damage beyond what kills an enemy carries to the others.
-  5. Discard, empty the board, draw.
-- Win when all enemies are dead; lose when HP reaches 0. One small scene for each.
+  6. Then `game.endTurn()` (discard, empty board, draw).
+- Take the score before the board is cleared. Block other input while picking.
+- Win when all enemies are dead. One small scene each for win and lose, with a
+  button to continue.
 
-## 4. Test enemies (keep as data, tune by playing)
+## 4. Test fights (keep as data)
 
 | Fight | Enemies | HP each | Damage each |
 |---|---|---|---|
@@ -51,9 +42,6 @@ Check these with a small test:
 | 2 | 3 | 800 | 350 |
 | Boss | 1 | 6000 | 1500 |
 
-Enemy buffs and debuffs come later; leave room for them in the enemy struct.
-
-## Balance note
-Assuming perfect play on 4x4 with the classic deck (second T included), the best
-score for a 4-piece hand ranges from 1280 to 4800, median 1640. Only 10 of the
-70 possible hands can fill the board. Real players will score lower.
+- Winning goes to the next fight; after the boss, show "Run won".
+- Each fight starts with the full deck reshuffled. Lab upgrades are kept.
+- Leave room in the enemy struct for buffs and debuffs.

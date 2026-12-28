@@ -4,45 +4,108 @@
 #include "scoring.cpp"
 #include "lab_scene.cpp"
 #include "scene.cpp"
+#include "combat.cpp"
+
+class FightResultScene : public Scene {
+    Game& game;
+    bool victory;
+    bool boss;
+public:
+    FightResultScene(Game& game, bool victory, bool boss) : game(game), victory(victory), boss(boss) {}
+    void update(Scenes& scenes) override {
+        if (IsKeyPressed(KEY_ENTER) || clicked(RESULT_BUTTON)) {
+            if (!victory || boss) game.newRun(CLASSIC_DECK);
+            scenes.pop();
+        }
+    }
+    void draw() const override {
+        const char* message = boss && victory ? "Run won" : victory ? "Fight won!" : "Fight lost";
+        DrawText(message, RESULT_TEXT_X, RESULT_TEXT_Y, 60, WHITE);
+        drawButton(RESULT_BUTTON, "Continue", DARKGREEN);
+    }
+};
 
 class BoardScene : public Scene {
-    static constexpr float HAND_SQUARE = 40;
-    static constexpr Rectangle LAB_ZONE{ 1560, 380, 220, 220 };
-
     Game& game;
+    Combat combat;
+    bool bossFight;
+    bool finished = false;
     int dragged = 0;                   // piece id, 0 = nothin
+    int pendingAttack = 0;
+
+    void finishTurn(Scenes& scenes) {
+        game.endTurn();
+        layoutHand();
+        if (combat.won()) {
+            finished = true;
+            scenes.push(std::make_unique<FightResultScene>(game, true, bossFight));
+        }
+    }
+    void endTurn(Scenes& scenes) {
+        ScoreResult score = calculateScore(game.board);
+        int incoming = combat.incoming();
+        game.hp -= std::max(0, incoming - score.score);
+        pendingAttack = std::max(0, score.score - incoming);
+        if (game.hp <= 0) {
+            finished = true;
+            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight));
+        } else if (pendingAttack == 0) {
+            finishTurn(scenes);
+        }
+    }
+    void applyAttack(Scenes& scenes, int target, bool split) {
+        if (split) combat.splitDamage(pendingAttack);
+        else combat.damageEnemy(target, pendingAttack);
+        pendingAttack = 0;
+        finishTurn(scenes);
+    }
 
     void layoutHand() {
-        float x = 100, y = 780;
+        float width = 0;
+        for (const auto& p : game.hand) width += (p.width() + 1) * HAND_SQUARE;
+        float x = BOARD_CENTER_X - width / 2;
+        float y = game.board.origin().y + game.board.size * BOARD_SQUARE + HAND_BOARD_GAP;
         for (auto& p : game.hand) {
-            if (x + p.width() * HAND_SQUARE > 1820) { x = 100; y += 170; }
             p.home = { x, y };
             if (!game.board.has(p.id)) p.moveTo(p.home, HAND_SQUARE);
             x += (p.width() + 1) * HAND_SQUARE;
         }
     }
-    void start(const std::vector<Shape>& deck) {
-        game.newRun(deck);
+    void start(bool boss = false) {
+        game.startFight();
+        bossFight = boss;
+        if (bossFight) combat.startBossFight();
+        else combat.startFight1();
         dragged = 0;
         layoutHand();
     }
 
 public:
-    BoardScene(Game& game) : game(game) { start(CLASSIC_DECK); }
+    BoardScene(Game& game, bool boss = false) : game(game), bossFight(boss) { start(boss); }
 
-    void resume() override { layoutHand(); }
+    void resume() override { if (!finished) layoutHand(); }
 
     void update(Scenes& scenes) override {
+        if (finished) { scenes.pop(); return; }
         Vector2 mouse = GetMousePosition();
+
+        if (pendingAttack > 0) {
+            if (clicked(SPLIT_BUTTON)) { applyAttack(scenes, 0, true); return; }
+            for (int i = 0; i < static_cast<int>(combat.enemies.size()); ++i) {
+                Rectangle box{ ENEMY_START_X + i * (ENEMY_BOX_W + ENEMY_GAP), ENEMY_START_Y, ENEMY_BOX_W, ENEMY_BOX_H };
+                if (combat.enemies[i].hp > 0 && clicked(box)) { applyAttack(scenes, i, false); return; }
+            }
+            return;
+        }
 
         for (auto& p : game.hand)
             if (p.id != dragged) p.animate();
 
         if (!dragged) {
-            if (IsKeyPressed(KEY_ENTER)) { game.endTurn(); layoutHand(); }
+            if (IsKeyPressed(KEY_ENTER) || clicked(END_TURN_BUTTON)) { endTurn(scenes); return; }
             // testing shortcuts
-            if (IsKeyPressed(KEY_ONE)) start(CLASSIC_DECK);
-            if (IsKeyPressed(KEY_TWO)) start(FUNKY_DECK);
+            if (IsKeyPressed(KEY_ONE)) { game.replaceDeckForTesting(CLASSIC_DECK); layoutHand(); }
+            if (IsKeyPressed(KEY_TWO)) { game.replaceDeckForTesting(FUNKY_DECK); layoutHand(); }
             if (IsKeyPressed(KEY_B)) {                 // next board size
                 game.board.size = game.board.size == MAX_BOARD ? 4 : game.board.size + 1;
                 game.board.clear();
@@ -71,12 +134,6 @@ public:
         if (!IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) return;
         dragged = 0;
 
-        if (CheckCollisionPointRec(mouse, LAB_ZONE)) {
-            p->moveTo(p->home, HAND_SQUARE);           // where it goes if cancelled
-            scenes.push(std::make_unique<LabScene>(game, p->id));
-            return;
-        }
-
         Vector2 o = game.board.origin();
         GridPos at = p->dropCell(mouse, o, BOARD_SQUARE);
         if (game.board.canPlace(*p, at)) {
@@ -88,13 +145,29 @@ public:
     }
 
     void draw() const override {
-        DrawText("R rotate  F flip  Enter end turn  |  1 classic deck  2 funky deck  B board size  L random lab",
-                 40, 30, 24, GRAY);
-        DrawText(TextFormat("Draw: %d  Hand: %d  Discard: %d", (int)game.drawPile.size(), (int)game.hand.size(), (int)game.discard.size()), 40, 65, 24, WHITE);
+        DrawRectangle(0, 0, SIDE_PANEL_W, SCREEN_H, Fade(DARKGRAY, 0.6f));
+        DrawText(TextFormat("HP: %d", game.hp), 55, 80, 42, WHITE);
+        DrawText(TextFormat("Draw: %d", (int)game.drawPile.size()), 55, 160, 26, WHITE);
+        DrawText(TextFormat("Discard: %d", (int)game.discard.size()), 55, 200, 26, WHITE);
         ScoreResult score = calculateScore(game.board);
-        DrawText(TextFormat("%d x %d", score.chips, score.multiplier), 40, 100, 30, WHITE);
-        DrawRectangleLinesEx(LAB_ZONE, 4, PURPLE);
-        DrawText("LAB", 1630, 470, 40, PURPLE);
+        DrawText(TextFormat("%d x %d = %d", score.chips, score.multiplier, score.score), 55, 270, 28, WHITE);
+        DrawText("R rotate  F flip  Enter end turn  L lab", 55, 370, 20, GRAY);
+        DrawText("B board size", 55, 400, 20, GRAY);
+        drawButton(END_TURN_BUTTON, "End turn", DARKGREEN);
+        DrawText(bossFight ? "Boss" : "Fight", 480, 25, 28, GRAY);
+        for (size_t i = 0; i < combat.enemies.size(); ++i) {
+            Rectangle box{ ENEMY_START_X + static_cast<float>(i) * (ENEMY_BOX_W + ENEMY_GAP), ENEMY_START_Y, ENEMY_BOX_W, ENEMY_BOX_H };
+            DrawRectangleRec(box, combat.enemies[i].hp > 0 ? DARKBLUE : DARKGRAY);
+            DrawRectangleLinesEx(box, 3, combat.enemies[i].hp > 0 ? WHITE : GRAY);
+            DrawText(TextFormat("Enemy %d", static_cast<int>(i + 1)), static_cast<int>(box.x + 25), static_cast<int>(box.y + 25), 30, WHITE);
+            DrawText(TextFormat("HP: %d", combat.enemies[i].hp), static_cast<int>(box.x + 25), static_cast<int>(box.y + 85), 28, WHITE);
+            DrawText(TextFormat("Damage: %d", combat.enemies[i].damage), static_cast<int>(box.x + 25), static_cast<int>(box.y + 135), 25, WHITE);
+        }
+        DrawText(TextFormat("Incoming: %d", combat.incoming()), 1480, 25, 24, ORANGE);
+        if (pendingAttack > 0) {
+            DrawText(TextFormat("Deal %d damage: click an enemy or split equally", pendingAttack), 520, 285, 28, YELLOW);
+            drawButton(SPLIT_BUTTON, "Split equally", PURPLE);
+        }
         game.board.draw();
         for (const auto& p : game.hand)
             if (p.id != dragged) p.draw();

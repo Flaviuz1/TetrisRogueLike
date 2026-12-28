@@ -1,5 +1,5 @@
 // Build ONLY this file: the other .cpp files are included from here.
-#include "board_scene.cpp"
+#include "map_scene.cpp"
 
 int main() {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -12,7 +12,7 @@ int main() {
 
     Game game;
     Scenes scenes;
-    scenes.push(std::make_unique<BoardScene>(game));
+    scenes.push(std::make_unique<MapScene>(game));
     scenes.apply();
 
     while (!WindowShouldClose()) {

@@ -113,9 +113,13 @@ public:
         if (Piece* p = game.find(pieceId)) {
             choose(*p);
         } else {
-            float x = 360, y = 320;
-            for (Piece p : game.hand) {
-                if (x + p.width() * 40 > 1560) { x = 360; y += 250; }
+            float x = 430, y = 320;
+            std::vector<Piece> available;
+            available.insert(available.end(), game.drawPile.begin(), game.drawPile.end());
+            available.insert(available.end(), game.hand.begin(), game.hand.end());
+            available.insert(available.end(), game.discard.begin(), game.discard.end());
+            for (Piece p : available) {
+                if (x + p.width() * 40 > 1800) { x = 430; y += 180; }
                 p.pos = p.target = { x, y };
                 p.size = p.targetSize = 40;
                 x += (p.width() + 1) * 40;

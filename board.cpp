@@ -1,14 +1,11 @@
 #pragma once
 // The play grid. It only knows which piece id sits in each square.
 #include "piece.cpp"
+#include "layout.cpp"
 #include <array>
 
 // The game is always laid out on this canvas; main.cpp scales it to the window.
-const int SCREEN_W = 1920;
-const int SCREEN_H = 1080;
-
 const int MAX_BOARD = 7;
-const float BOARD_SQUARE = 60;
 
 struct Slot {
     int pieceId = 0;                   // 0 = empty
@@ -21,7 +18,7 @@ struct Board {
 
     Vector2 origin() const {           // top-left corner, board centred on screen
         float half = size * BOARD_SQUARE / 2;
-        return { SCREEN_W / 2.0f - half, SCREEN_H / 2.0f - half };
+        return { BOARD_CENTER_X - half, BOARD_CENTER_Y - half };
     }
     bool canPlace(const Piece& piece, GridPos at) const {
         for (const auto& c : piece.cells) {
