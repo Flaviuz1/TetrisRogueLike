@@ -145,6 +145,11 @@ int main() {
     require(std::string(bossCombat.enemies[0].intentionLabel()) == "Final Reckoning",
             "boss uses its phase two loop");
     Game poolGame;
+    require(poolGame.itemData.items.size() >= 40, "data-driven item catalog loaded");
+    require(poolGame.itemData.get("cell_Couple").effect == "Couple", "Couple is available as an item");
+    require(poolGame.itemData.get("piece_effect_Wordle").effect == "Wordle", "Wordle is available as an item");
+    poolGame.grantItem(poolGame.itemData.get("cell_Couple"));
+    require(poolGame.ownedEffects.size() == 1, "effect items can be owned for lab use");
     poolGame.rng.seed(9);
     poolGame.newRun(CLASSIC_DECK);
     for (int i = 0; i < 3; ++i) poolGame.chooseFight();

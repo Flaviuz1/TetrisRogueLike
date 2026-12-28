@@ -30,3 +30,10 @@
 - Tile upgrades keep their stored coordinates as the board grows.
 - The fourth boss ends the run; earlier bosses return the player to the next act map.
 - Tests check elite placement across 1,000 map seeds and act board growth. Game, tests, and simulator compile and launch checks pass.
+## M5 — Rewards, money, deck
+
+- Added `data/items.json` with priced, rarified pieces, addons, all current cell/piece/tile effects, and the elite relic token.
+- Fight rewards now add $25 and offer three data items; choosing an effect opens a target selector for a piece, cell, or board tile. Skip is available.
+- Lab effect controls consume owned effects and tile effects persist at selected coordinates. Addons remain consumable lab materials; the three-action cap remains.
+- Added the deck viewer on D and a button on the map and board. It lists every piece in draw pile, hand, and discard with its effects.
+- Tests verify catalog load and Couple/Wordle availability. Game, tests, and simulator compile; game launch check passes.

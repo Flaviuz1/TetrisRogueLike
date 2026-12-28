@@ -9,3 +9,6 @@ Enemy data uses `act1` through `act4` pool keys. Every move is a named list of e
 ## M4
 
 Elite wins currently grant the placeholder id `elite_memento`, tracked by the run as a relic token. M7 will replace this temporary reward with the data-driven relic collection and hooked effects.
+## M5
+
+Reward offers are sampled uniformly from the non-relic item definitions; rarity affects price and display data but does not weight the offer roll yet. Effect rewards are applied immediately to a player-selected target. Effects acquired as inventory items (such as shop purchases) can be spent in the lab. Couple automatically assigns the chosen cell and one adjacent empty cell as its pair.

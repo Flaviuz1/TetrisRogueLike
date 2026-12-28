@@ -104,6 +104,10 @@ public:
     void resume() override { scrollToCurrentFloor(); }
 
     void update(Scenes& scenes) override {
+        if (IsKeyPressed(KEY_D) || clicked(DECK_VIEW_BUTTON)) {
+            scenes.push(std::make_unique<DeckViewerScene>(game));
+            return;
+        }
         Vector2 mouse = GetMousePosition();
         Rectangle mapViewport{ static_cast<float>(SIDE_PANEL_W), MAP_VIEW_TOP,
                                SCREEN_W - SIDE_PANEL_W, MAP_VIEW_BOTTOM - MAP_VIEW_TOP };
@@ -126,6 +130,7 @@ public:
         DrawText(TextFormat("HP: %d", game.hp), MAP_HP_X, MAP_HP_Y, MAP_STATUS_FONT_SIZE, WHITE);
         DrawText(TextFormat("Money: $%d", game.money), MAP_HP_X, MAP_HP_Y + 42, MAP_STATUS_FONT_SIZE, GOLD);
         DrawText(TextFormat("Relics: %d", static_cast<int>(game.relics.size())), MAP_HP_X, MAP_HP_Y + 84, MAP_STATUS_FONT_SIZE, YELLOW);
+        drawButton(DECK_VIEW_BUTTON, "Deck (D)", DARKBLUE);
         DrawText("F Fight   X Elite   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
 
         BeginScissorMode(SIDE_PANEL_W, static_cast<int>(MAP_VIEW_TOP),

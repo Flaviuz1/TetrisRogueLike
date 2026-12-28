@@ -4,6 +4,7 @@
 #include "decks.h"
 #include "map.cpp"
 #include "enemy_data.cpp"
+#include "item_data.cpp"
 #include <algorithm>
 #include <random>
 
@@ -21,10 +22,12 @@ struct Game {
     Board board;
     RunMap map;
     EnemyData enemyData;
+    ItemData itemData;
     std::map<int, EnemyFightPools> remainingFights;
     int currentAct = 1;
     int normalFightsStarted = 0;
     std::vector<std::string> relics;
+    std::vector<std::string> ownedEffects;
     int hp = 1000;
     int money = 0;
     bool effectsEnabled = true;
@@ -32,7 +35,10 @@ struct Game {
     unsigned int seed = std::random_device{}();
     std::mt19937 rng{seed};
 
-    Game() { enemyData.load("data/enemies.json"); }
+    Game() {
+        enemyData.load("data/enemies.json");
+        itemData.load("data/items.json");
+    }
 
     Piece make(const Shape& shape) {
         Piece p;
@@ -47,6 +53,7 @@ struct Game {
         addons.clear();
         tileUpgrades.clear();
         relics.clear();
+        ownedEffects.clear();
         remainingFights = enemyData.fights;
         for (auto& [act, pools] : remainingFights) {
             (void)act;
@@ -90,6 +97,12 @@ struct Game {
         pool.pop_back();
         if (!boss && !elite) ++normalFightsStarted;
         return fight;
+    }
+    void grantItem(const ItemDefinition& item) {
+        if (item.kind == "piece") drawPile.push_back(make(item.shape));
+        else if (item.kind == "addon") addons.push_back(make(item.shape));
+        else if (item.kind == "relic") relics.push_back(item.id);
+        else ownedEffects.push_back(item.id);
     }
     void startFight() {
         drawPile.insert(drawPile.end(), std::make_move_iterator(hand.begin()), std::make_move_iterator(hand.end()));

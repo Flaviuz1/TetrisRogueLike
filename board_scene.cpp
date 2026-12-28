@@ -5,6 +5,7 @@
 #include "lab_scene.cpp"
 #include "scene.cpp"
 #include "combat.cpp"
+#include "deck_viewer.cpp"
 #include <unordered_set>
 
 constexpr int HOLD_EM_MIN_UNPLACED = 2;
@@ -39,11 +40,12 @@ public:
     FightResultScene(Game& game, bool victory, bool boss, bool elite) : game(game), victory(victory), boss(boss), elite(elite) {}
     void update(Scenes& scenes) override {
         if (IsKeyPressed(KEY_ENTER) || clicked(RESULT_BUTTON)) {
+            bool finalBoss = victory && boss && game.currentAct == MAX_ACTS;
             if (!victory) game.newRun(CLASSIC_DECK);
-            else if (boss && game.currentAct < MAX_ACTS) game.advanceAct();
-            else if (boss) game.newRun(CLASSIC_DECK);
-            else if (elite) game.relics.push_back(ELITE_RELIC_ID);
-            if (victory && !boss) scenes.push(std::make_unique<FightRewardScene>(game));
+            else if (elite || boss) game.relics.push_back(ELITE_RELIC_ID);
+            if (victory && boss && game.currentAct < MAX_ACTS) game.advanceAct();
+            else if (victory && boss) game.newRun(CLASSIC_DECK);
+            if (victory && !finalBoss) scenes.push(std::make_unique<FightRewardScene>(game));
             scenes.pop();
         }
     }
@@ -225,6 +227,10 @@ public:
             if (p.id != dragged) p.animate();
 
         if (!dragged) {
+            if (IsKeyPressed(KEY_D) || clicked(DECK_VIEW_BUTTON)) {
+                scenes.push(std::make_unique<DeckViewerScene>(game));
+                return;
+            }
             if (IsKeyPressed(KEY_ENTER) || clicked(END_TURN_BUTTON)) { endTurn(scenes); return; }
             if (IsKeyPressed(KEY_F1)) debugVisible = !debugVisible;
             if (debugVisible) updateDebugControls(scenes, mouse);
@@ -273,6 +279,7 @@ public:
             DrawText("P piece effect  C cell effect  T tile effect", 55, 495, 17, GRAY);
             DrawText("U move  Y target mode  O No Tax", 55, 520, 17, GRAY);
         } else DrawText("F1 debug", 55, 430, 18, GRAY);
+        drawButton(DECK_VIEW_BUTTON, "Deck (D)", DARKBLUE);
         if (!game.effectsEnabled) DrawText("Effects disabled next turn", 55, 565, 18, ORANGE);
         drawButton(END_TURN_BUTTON, "End turn", DARKGREEN);
         DrawText(bossFight ? "Boss" : "Fight", 480, 25, 28, GRAY);
