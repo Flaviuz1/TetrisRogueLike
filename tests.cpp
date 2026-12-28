@@ -147,6 +147,11 @@ int main() {
     Game poolGame;
     require(poolGame.itemData.items.size() >= 40, "data-driven item catalog loaded");
     require(poolGame.eventData.events.size() >= 20, "twenty data-driven events loaded");
+    require(poolGame.relicData.relics.size() >= 30, "thirty data-driven relics loaded");
+    for (const auto& [id, relic] : poolGame.relicData.relics) {
+        require(!relic.name.empty() && !relic.tooltip.empty(), "each relic has a name and tooltip");
+        require(poolGame.itemData.get(id).kind == "relic", "each relic has a shop item definition");
+    }
     bool hasConditionalEvent = false;
     bool hasEventFight = false;
     bool hasGamble = false;
@@ -162,6 +167,45 @@ int main() {
     require(poolGame.itemData.get("piece_effect_Wordle").effect == "Wordle", "Wordle is available as an item");
     poolGame.grantItem(poolGame.itemData.get("cell_Couple"));
     require(poolGame.ownedEffects.size() == 1, "effect items can be owned for lab use");
+    poolGame.addRelic("ruler");
+    Board rulerBoard;
+    Piece rowPiece;
+    rowPiece.id = 8;
+    rowPiece.cells = {{0,0},{1,0},{2,0},{3,0}};
+    rulerBoard.place(rowPiece, {0,0});
+    ScoreResult withoutRuler = calculateScore(rulerBoard);
+    ScoreResult withRuler = calculateScore(rulerBoard, nullptr, true, &poolGame.relics, 0, &poolGame.relicData);
+    require(withRuler.chips - withoutRuler.chips == 10, "Ruler adds 10 chips for a completed row");
+    poolGame.addRelic("corner_office");
+    ScoreResult withCorners = calculateScore(rulerBoard, nullptr, true, &poolGame.relics, 0, &poolGame.relicData);
+    require(withCorners.chips - withRuler.chips == 6, "Corner Office adds three chips for each covered corner");
+    poolGame.addRelic("minimalist");
+    ScoreResult minimalist = calculateScore(rulerBoard, nullptr, true, &poolGame.relics, 0, &poolGame.relicData);
+    require(minimalist.multiplier == withCorners.multiplier + 2, "Minimalist adds two multiplier with at most two pieces");
+    poolGame.addRelic("snowball");
+    ScoreResult snowball = calculateScore(rulerBoard, nullptr, true, &poolGame.relics, 2, &poolGame.relicData);
+    require(snowball.multiplier == minimalist.multiplier + 3, "Snowball adds one multiplier per fight turn");
+    Board mirrorBoard;
+    rowPiece.relicBonusChips = 2;
+    mirrorBoard.place(rowPiece, {0,0});
+    require(calculateScore(mirrorBoard).chips == withoutRuler.chips + 8, "Mirror chip bonuses score per cell");
+    Board exactBoard;
+    for (int y = 0; y < exactBoard.size; ++y) for (int x = 0; x < exactBoard.size; ++x) {
+        Piece cell; cell.id = 100 + y * exactBoard.size + x; cell.cells = {{0,0}}; exactBoard.place(cell, {x,y});
+    }
+    std::vector<std::string> tightRelic{"tight_fit"};
+    ScoreResult fullScore = calculateScore(exactBoard);
+    ScoreResult tightScore = calculateScore(exactBoard, nullptr, true, &tightRelic, 0, &poolGame.relicData);
+    require(tightScore.multiplier == fullScore.multiplier + 3, "Tight Fit adds three multiplier to a full board");
+    poolGame.addRelic("second_wind");
+    poolGame.damagePlayer(5000);
+    require(poolGame.hp == 1 && poolGame.secondWindUsed, "Second Wind saves lethal damage once");
+    poolGame.damagePlayer(1);
+    require(poolGame.hp == 0, "Second Wind does not trigger a second time");
+    Game spareHand;
+    spareHand.addRelic("spare_hand");
+    spareHand.replaceDeckForTesting(CLASSIC_DECK);
+    require(spareHand.hand.size() == 5, "Spare Hand draws five pieces");
     poolGame.rng.seed(9);
     poolGame.newRun(CLASSIC_DECK);
     for (int i = 0; i < 3; ++i) poolGame.chooseFight();

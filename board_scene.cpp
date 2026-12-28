@@ -6,6 +6,7 @@
 #include "scene.cpp"
 #include "combat.cpp"
 #include "deck_viewer.cpp"
+#include "relic_viewer.cpp"
 #include <unordered_set>
 
 constexpr int HOLD_EM_MIN_UNPLACED = 2;
@@ -42,7 +43,10 @@ public:
         if (IsKeyPressed(KEY_ENTER) || clicked(RESULT_BUTTON)) {
             bool finalBoss = victory && boss && game.currentAct == MAX_ACTS;
             if (!victory) game.newRun(CLASSIC_DECK);
-            else if (elite || boss) game.relics.push_back(ELITE_RELIC_ID);
+            else if (elite || boss) {
+                std::string relic = game.randomRelicId();
+                if (!relic.empty()) game.addRelic(relic);
+            }
             if (victory && boss && game.currentAct < MAX_ACTS) game.advanceAct();
             else if (victory && boss) game.newRun(CLASSIC_DECK);
             if (victory && !finalBoss) scenes.push(std::make_unique<FightRewardScene>(game));
@@ -134,7 +138,16 @@ class BoardScene : public Scene {
     void resolveEnemyTurn(Scenes& scenes) {
         game.board.clearTemporaryTileEffects();
         combat.noRotateNextTurn = false;
-        combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled);
+        int hpBefore = game.hp;
+        combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled, game.relicValue("warm_cloak"));
+        if (game.hp < hpBefore && game.hasRelic("emergency_kit") && !game.emergencyKitUsed) {
+            game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("emergency_kit"));
+            game.emergencyKitUsed = true;
+        }
+        if (game.hp <= 0 && game.hasRelic("second_wind") && !game.secondWindUsed) {
+            game.hp = 1;
+            game.secondWindUsed = true;
+        }
         if (game.hp <= 0) {
             finished = true;
             scenes.push(std::make_unique<FightResultScene>(game, false, bossFight, eliteFight));
@@ -144,15 +157,19 @@ class BoardScene : public Scene {
     }
     void endTurn(Scenes& scenes) {
         bool effectsEnabled = game.effectsEnabled;
-        ScoreResult score = calculateScore(game.board, &game.rng, effectsEnabled);
+        ScoreResult score = calculateScore(game.board, &game.rng, effectsEnabled, &game.relics, combat.turn, &game.relicData);
         if (effectsEnabled) applyScoringEffects();
         int unplaced = 0;
         for (const Piece& piece : game.hand) if (!game.board.has(piece.id)) ++unplaced;
         pendingHoldUnplaced = effectsEnabled && score.holdUnplaced && unplaced >= HOLD_EM_MIN_UNPLACED;
-        game.hp -= score.thornsDamage;
-        int incoming = combat.incoming();
+        if (game.hasRelic("piggy_bank")) game.money += std::min(unplaced, game.relicValue("piggy_bank"));
+        if (game.hasRelic("scrap_dealer")) game.money += std::min(unplaced, game.relicValue("scrap_dealer"));
+        if (game.hasRelic("steady_income")) game.money += game.relicValue("steady_income");
+        if (game.hasRelic("drafting_fee") && score.fullRows == 0) game.money += game.relicValue("drafting_fee");
+        game.damagePlayer(game.hasRelic("thick_skin") ? 0 : score.thornsDamage);
+        int incoming = combat.incoming(game.relicValue("warm_cloak"));
         game.effectsEnabled = true;
-        game.hp -= std::max(0, incoming - score.score);
+        game.damagePlayer(std::max(0, incoming - score.score));
         pendingAttack = std::max(0, score.score - incoming);
         if (game.hp <= 0) {
             finished = true;
@@ -197,6 +214,9 @@ class BoardScene : public Scene {
         combat.enemies.clear();
         for (const std::string& id : game.chooseFight(bossFight, eliteFight))
             combat.enemies.push_back(game.enemyData.makeEnemy(id, game.rng));
+        if (game.hasRelic("field_rations")) game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("field_rations"));
+        if (game.hasRelic("relic_tarnished_badge")) game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("relic_tarnished_badge"));
+        if (game.hasRelic("elite_memento")) game.money += game.relicValue("elite_memento");
         combat.turn = 0;
         combat.notThatNextTurn = false;
         combat.drawLessNextTurn = 0;
@@ -231,6 +251,10 @@ public:
                 scenes.push(std::make_unique<DeckViewerScene>(game));
                 return;
             }
+            if (IsKeyPressed(KEY_G) || clicked(RELIC_VIEW_BUTTON)) {
+                scenes.push(std::make_unique<RelicViewerScene>(game));
+                return;
+            }
             if (IsKeyPressed(KEY_ENTER) || clicked(END_TURN_BUTTON)) { endTurn(scenes); return; }
             if (IsKeyPressed(KEY_F1)) debugVisible = !debugVisible;
             if (debugVisible) updateDebugControls(scenes, mouse);
@@ -247,7 +271,10 @@ public:
         if (!p) return;
 
         if (!combat.noRotateNextTurn && IsKeyPressed(KEY_R)) p->rotate();
-        if (!combat.noRotateNextTurn && IsKeyPressed(KEY_F)) p->flip();
+        if (!combat.noRotateNextTurn && IsKeyPressed(KEY_F)) {
+            p->flip();
+            p->relicBonusChips += game.relicValue("mirror") + game.relicValue("relic_mirror_shard");
+        }
         p->follow(mouse, BOARD_SQUARE);
 
         if (!IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) return;
@@ -269,7 +296,7 @@ public:
         DrawText(TextFormat("HP: %d", game.hp), 55, 80, 42, WHITE);
         DrawText(TextFormat("Draw: %d", (int)game.drawPile.size()), 55, 160, 26, WHITE);
         DrawText(TextFormat("Discard: %d", (int)game.discard.size()), 55, 200, 26, WHITE);
-        ScoreResult score = calculateScore(game.board, nullptr, game.effectsEnabled);
+        ScoreResult score = calculateScore(game.board, nullptr, game.effectsEnabled, &game.relics, combat.turn, &game.relicData);
         DrawText(TextFormat("%d x %d = %d", score.chips, score.multiplier, score.score), 55, 270, 28, WHITE);
         DrawText("R rotate  F flip  Enter end turn", 55, 370, 20, GRAY);
         if (debugVisible) {
@@ -280,6 +307,7 @@ public:
             DrawText("U move  Y target mode  O No Tax", 55, 520, 17, GRAY);
         } else DrawText("F1 debug", 55, 430, 18, GRAY);
         drawButton(DECK_VIEW_BUTTON, "Deck (D)", DARKBLUE);
+        drawButton(RELIC_VIEW_BUTTON, TextFormat("Relics (G): %d", static_cast<int>(game.relics.size())), PURPLE);
         if (!game.effectsEnabled) DrawText("Effects disabled next turn", 55, 565, 18, ORANGE);
         drawButton(END_TURN_BUTTON, "End turn", DARKGREEN);
         DrawText(bossFight ? "Boss" : "Fight", 480, 25, 28, GRAY);
@@ -302,7 +330,7 @@ public:
             }
             if (!statusText.empty()) DrawText(statusText.c_str(), static_cast<int>(box.x + 15), static_cast<int>(box.y + 170), 17, YELLOW);
         }
-        DrawText(TextFormat("Incoming: %d", combat.incoming()), 1480, 25, 24, ORANGE);
+        DrawText(TextFormat("Incoming: %d", combat.incoming(game.relicValue("warm_cloak"))), 1480, 25, 24, ORANGE);
         if (pendingAttack > 0) {
             int livingEnemies = 0;
             for (const auto& enemy : combat.enemies) if (enemy.hp > 0) ++livingEnemies;

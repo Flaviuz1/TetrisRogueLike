@@ -44,3 +44,11 @@
 - Added 20 data-driven events with two or three choices each, including a weighted gamble, a bargain, an event fight, and a relic-gated event.
 - Event item references and relic gates are checked at startup. Tests confirm event count, special event types, and item catalog availability.
 - Game, tests, and simulator compile; game launch check passes.
+## M7 — Relics
+
+- Added 33 relic definitions with names, tooltips, letter icons, rarity, price, hook category, and values.
+- Implemented the specified relics: Ruler, Corner Office, Spare Hand, Tight Fit, Minimalist, Piggy Bank, Thick Skin, Second Wind, Mirror, and Snowball.
+- Added arrangement-focused scoring and placement relics, fight-start rewards, turn-end money effects, damage protection, and shop discounts.
+- Added the relic collection viewer (G) and relic counts on map/board; shops display relic names and icon letters.
+- Elite and boss victories grant a random unowned relic.
+- Tests verify relic metadata, scoring effects, Spare Hand, and Second Wind. Game, tests, and simulator compile and launch checks pass.

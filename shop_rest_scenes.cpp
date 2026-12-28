@@ -4,6 +4,7 @@
 #include "piece_removal_scene.cpp"
 
 constexpr int SHOP_REROLL_PRICE = 10;
+constexpr int SHOP_PERCENT_BASE = 100;
 constexpr int SHOP_CARD_COLUMNS = 6;
 constexpr int SHOP_CARD_X = 45;
 constexpr int SHOP_CARD_Y = 180;
@@ -17,12 +18,22 @@ class ShopScene : public Scene {
     Game& game;
     std::vector<ShopOffer> offers;
     bool rerollUsed = false;
+    bool bargainStampUsed = false;
+
+    int itemPrice(const ItemDefinition& item) const {
+        int price = item.price;
+        if (game.hasRelic("coupon")) price = (price * (SHOP_PERCENT_BASE - game.relicValue("coupon")) + SHOP_PERCENT_BASE - 1) / SHOP_PERCENT_BASE;
+        if (game.hasRelic("bargain_stamp") && !bargainStampUsed)
+            price = (price * (SHOP_PERCENT_BASE - game.relicValue("bargain_stamp")) + SHOP_PERCENT_BASE - 1) / SHOP_PERCENT_BASE;
+        return price;
+    }
+    int rerollPrice() const { return game.hasRelic("loyalty_card") ? 0 : SHOP_REROLL_PRICE; }
 
     void sampleGroup(const std::vector<std::string>& source, int count, int row, int firstColumn) {
         std::vector<std::string> affordable;
         for (const std::string& id : source) {
             const ItemDefinition& item = game.itemData.get(id);
-            if (item.price <= game.money && (item.kind != "relic" ||
+            if (itemPrice(item) <= game.money && (item.kind != "relic" ||
                 std::find(game.relics.begin(), game.relics.end(), item.id) == game.relics.end())) affordable.push_back(id);
         }
         std::shuffle(affordable.begin(), affordable.end(), game.rng);
@@ -47,24 +58,29 @@ class ShopScene : public Scene {
                 static_cast<float>(SHOP_CARD_W), static_cast<float>(SHOP_CARD_H)};
     }
     void purgeUnaffordable() {
-        std::erase_if(offers, [&](const ShopOffer& offer) { return game.itemData.get(offer.id).price > game.money; });
+        std::erase_if(offers, [&](const ShopOffer& offer) { return itemPrice(game.itemData.get(offer.id)) > game.money; });
     }
 public:
-    explicit ShopScene(Game& game) : game(game) { generateOffers(); }
+    explicit ShopScene(Game& game) : game(game) {
+        if (game.hasRelic("merchant_map")) game.money += game.relicValue("merchant_map");
+        generateOffers();
+    }
     void update(Scenes& scenes) override {
         for (size_t i = 0; i < offers.size(); ++i) {
             if (!clicked(cardRect(offers[i]))) continue;
             const ItemDefinition& item = game.itemData.get(offers[i].id);
-            if (game.money < item.price) return;
-            game.money -= item.price;
+            int price = itemPrice(item);
+            if (game.money < price) return;
+            game.money -= price;
+            if (game.hasRelic("bargain_stamp") && !bargainStampUsed) bargainStampUsed = true;
             game.grantItem(item);
             offers.erase(offers.begin() + static_cast<std::ptrdiff_t>(i));
             purgeUnaffordable();
             return;
         }
         Rectangle rerollButton{600, 650, 260, 70};
-        if (!rerollUsed && game.money >= SHOP_REROLL_PRICE && clicked(rerollButton)) {
-            game.money -= SHOP_REROLL_PRICE;
+        if (!rerollUsed && game.money >= rerollPrice() && clicked(rerollButton)) {
+            game.money -= rerollPrice();
             rerollUsed = true;
             generateOffers();
             return;
@@ -85,11 +101,13 @@ public:
             Rectangle card = cardRect(offer);
             DrawRectangleRec(card, DARKBLUE);
             DrawRectangleLinesEx(card, 2, WHITE);
-            DrawText(item.id.c_str(), static_cast<int>(card.x + 12), static_cast<int>(card.y + 22), 19, WHITE);
+            const std::string& displayName = item.kind == "relic" ? game.relicData.get(item.id).name : item.id;
+            DrawText(displayName.c_str(), static_cast<int>(card.x + 12), static_cast<int>(card.y + 22), 19, WHITE);
             DrawText(item.rarity.c_str(), static_cast<int>(card.x + 12), static_cast<int>(card.y + 65), 17, GRAY);
-            DrawText(TextFormat("$%d", item.price), static_cast<int>(card.x + 12), static_cast<int>(card.y + 105), 22, GOLD);
+            if (item.kind == "relic") DrawText(TextFormat("%c", game.relicData.get(item.id).icon), static_cast<int>(card.x + SHOP_CARD_W - 35), static_cast<int>(card.y + 12), 22, GOLD);
+            DrawText(TextFormat("$%d", itemPrice(item)), static_cast<int>(card.x + 12), static_cast<int>(card.y + 105), 22, GOLD);
         }
-        drawButton({600, 650, 260, 70}, TextFormat("Reroll ($%d)", SHOP_REROLL_PRICE), !rerollUsed && game.money >= SHOP_REROLL_PRICE ? PURPLE : DARKGRAY);
+        drawButton({600, 650, 260, 70}, TextFormat("Reroll ($%d)", rerollPrice()), !rerollUsed && game.money >= rerollPrice() ? PURPLE : DARKGRAY);
         int removePrice = game.removePiecePrice();
         drawButton({900, 650, 340, 70}, TextFormat("Remove piece ($%d)", removePrice), game.deckSize() > 1 && game.money >= removePrice ? MAROON : DARKGRAY);
         drawButton({1450, 650, 260, 70}, "Leave", DARKGREEN);

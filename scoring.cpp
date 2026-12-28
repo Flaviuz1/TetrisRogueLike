@@ -1,6 +1,7 @@
 #pragma once
 // Pure board scoring. Include from the game's single translation unit.
 #include "board.cpp"
+#include "relic_data.cpp"
 #include <queue>
 #include <random>
 #include <unordered_map>
@@ -40,6 +41,8 @@ struct ScoreResult {
     int score = 0;
     bool holdUnplaced = false;
     int thornsDamage = 0;
+    int fullRows = 0;
+    int fullColumns = 0;
     std::vector<GridPos> visitOrder;
     std::array<std::array<int, MAX_BOARD>, MAX_BOARD> squareChips{};
 };
@@ -71,8 +74,16 @@ inline bool isStraightHorizontalFive(const Board& board, int id) {
     return count == 5 && maxX - minX + 1 == 5;
 }
 
-inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullptr, bool effectsEnabled = true) {
+inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullptr, bool effectsEnabled = true,
+                                  const std::vector<std::string>* relics = nullptr, int fightTurn = 0,
+                                  const RelicData* relicData = nullptr) {
     ScoreResult result;
+    auto hasRelic = [relics](const char* id) {
+        return relics && std::find(relics->begin(), relics->end(), id) != relics->end();
+    };
+    auto relicValue = [relicData](const char* id, int fallback) {
+        return relicData && relicData->relics.contains(id) ? relicData->get(id).value : fallback;
+    };
     std::array<std::array<bool, MAX_BOARD>, MAX_BOARD> visited{};
     constexpr int dx[] = {1, -1, 0, 0};
     constexpr int dy[] = {0, 0, 1, -1};
@@ -117,6 +128,19 @@ inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullpt
     for (const GridPos& at : result.visitOrder) {
         const Slot& slot = board.grid[at.y][at.x];
         int chips = CHIPS_PER_SQUARE + CHIPS_PER_STEP * result.squareChips[at.y][at.x];
+        chips += slot.relicBonusChips;
+        int pieceCells = pieceCellCount[slot.pieceId];
+        if (hasRelic("blueprint") && pieceCells >= 4) chips += relicValue("blueprint", 4);
+        if (hasRelic("small_piece_policy") && pieceCells <= 2) chips += relicValue("small_piece_policy", 5);
+        if (hasRelic("edge_runner") && (at.x == 0 || at.y == 0 || at.x == board.size - 1 || at.y == board.size - 1))
+            chips += relicValue("edge_runner", 3);
+        if (hasRelic("wide_load")) {
+            int minX = MAX_BOARD, maxX = -1;
+            for (const GridPos& pieceAt : result.visitOrder) if (board.grid[pieceAt.y][pieceAt.x].pieceId == slot.pieceId) {
+                minX = std::min(minX, pieceAt.x); maxX = std::max(maxX, pieceAt.x);
+            }
+            if (maxX - minX + 1 >= 3) chips += relicValue("wide_load", 2);
+        }
         if (effectsEnabled && slot.mod == SquareMod::Strong) {
             int multiplier = STRONG_CHIP_MULTIPLIER;
             if (pieceIsMagicFamily(board, slot.pieceId)) multiplier *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
@@ -153,25 +177,58 @@ inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullpt
         result.chips += chips;
     }
 
+    if (hasRelic("corner_office")) {
+        int coveredCorners = 0;
+        for (const GridPos& at : result.visitOrder)
+            if ((at.x == 0 || at.x == board.size - 1) && (at.y == 0 || at.y == board.size - 1)) ++coveredCorners;
+        result.chips += coveredCorners * relicValue("corner_office", 3);
+    }
+
     // Completing a line always adds multiplier, whether effect upgrades are enabled or not.
     for (int y = 0; y < board.size; ++y) {
         bool full = true;
         for (int x = 0; x < board.size; ++x)
             if (board.grid[y][x].pieceId == 0) { full = false; break; }
-        if (full) ++result.multiplier;
+        if (full) { ++result.multiplier; ++result.fullRows; }
     }
     for (int x = 0; x < board.size; ++x) {
         bool full = true;
         for (int y = 0; y < board.size; ++y)
             if (board.grid[y][x].pieceId == 0) { full = false; break; }
-        if (full) ++result.multiplier;
+        if (full) { ++result.multiplier; ++result.fullColumns; }
     }
     bool boardFull = board.size > 0;
     for (int y = 0; y < board.size && boardFull; ++y)
         for (int x = 0; x < board.size; ++x)
             if (board.grid[y][x].pieceId == 0) { boardFull = false; break; }
     if (boardFull) result.multiplier += 3;
-
+    if (boardFull && hasRelic("tight_fit")) result.multiplier += relicValue("tight_fit", 3);
+    if (hasRelic("ruler")) result.chips += result.fullRows * relicValue("ruler", 10);
+    if (hasRelic("long_line")) result.multiplier += (result.fullRows + result.fullColumns) * relicValue("long_line", 2);
+    if (hasRelic("first_strike") && fightTurn == 0) result.chips += relicValue("first_strike", 25);
+    if (hasRelic("snowball")) result.multiplier += std::min(relicValue("snowball", 5), fightTurn + 1);
+    int placedPieces = static_cast<int>(pieceCellCount.size());
+    if (hasRelic("minimalist") && placedPieces <= 2) result.multiplier += relicValue("minimalist", 2);
+    if (hasRelic("full_house") && placedPieces >= 4) result.multiplier += relicValue("full_house", 2);
+    if (hasRelic("single_square"))
+        for (const auto& [id, cells] : pieceCellCount) { (void)id; if (cells == 1) result.chips += relicValue("single_square", 8); }
+    if (hasRelic("open_book")) {
+        bool emptyRow = false;
+        for (int y = 0; y < board.size; ++y) {
+            bool empty = true;
+            for (int x = 0; x < board.size; ++x) if (board.grid[y][x].pieceId != 0) empty = false;
+            emptyRow = emptyRow || empty;
+        }
+        if (emptyRow) result.multiplier += relicValue("open_book", 2);
+    }
+    if (hasRelic("symmetry")) {
+        bool symmetric = true, occupied = false;
+        for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
+            occupied = occupied || board.grid[y][x].pieceId != 0;
+            if ((board.grid[y][x].pieceId != 0) != (board.grid[y][board.size - 1 - x].pieceId != 0)) symmetric = false;
+        }
+        if (occupied && symmetric) result.multiplier += relicValue("symmetry", 3);
+    }
     if (effectsEnabled) {
         for (const auto& [id, cells] : pieceCellCount) {
             bool lazy = false;

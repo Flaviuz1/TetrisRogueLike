@@ -193,7 +193,7 @@ struct Combat {
         drawLessNextTurn = 0;
         noRotateNextTurn = false;
     }
-    int incoming() const {
+    int incoming(int attackReduction = 0) const {
         int total = 0;
         for (const Enemy& enemy : enemies) {
             if (enemy.hp <= 0 || enemy.has(StatusType::Sleep) || enemy.has(StatusType::Charmed) || enemy.has(StatusType::Piercing)) continue;
@@ -201,8 +201,10 @@ struct Combat {
             if (!activeMoves.empty()) {
                 const EnemyMove& move = activeMoves[enemy.moveIndex % activeMoves.size()];
                 if (!move.effects.empty()) {
+                    int hit = 0;
                     for (const EnemyEffect& effect : move.effects)
-                        if (effect.type == EnemyEffectType::Attack) total += enemy.scaleAttack(effect.amount);
+                        if (effect.type == EnemyEffectType::Attack) hit += enemy.scaleAttack(effect.amount);
+                    total += std::max(0, hit - attackReduction);
                     continue;
                 }
                 if (move.type != EnemyMoveType::Attack) continue;
@@ -210,7 +212,7 @@ struct Combat {
             int hit = enemy.damage;
             if (enemy.has(StatusType::Weak)) hit = (hit * (STATUS_PERCENT_BASE - STATUS_WEAK_PERCENT) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
             if (int rage = enemy.amount(StatusType::Enraged); rage > 0) hit = (hit * (STATUS_PERCENT_BASE + STATUS_ENRAGED_STEP_PERCENT * rage) + STATUS_ROUNDING_BIAS) / STATUS_PERCENT_BASE;
-            total += hit;
+            total += std::max(0, hit - attackReduction);
         }
         return total;
     }
@@ -378,7 +380,7 @@ struct Combat {
             break;
         }
     }
-    void enemyTurn(int& playerHp, Board& board, std::vector<Piece>& hand, std::mt19937& rng, bool& effectsEnabled) {
+    void enemyTurn(int& playerHp, Board& board, std::vector<Piece>& hand, std::mt19937& rng, bool& effectsEnabled, int attackReduction = 0) {
         for (int i = 0; i < static_cast<int>(enemies.size()); ++i) {
             Enemy& enemy = enemies[i];
             if (enemy.hp <= 0) continue;
@@ -418,7 +420,7 @@ struct Combat {
                     bool piercingUsed = false;
                     for (const EnemyEffect& effect : move.effects) {
                         if (effect.type == EnemyEffectType::Attack && enemy.has(StatusType::Piercing) && !piercingUsed) {
-                            playerHp -= enemy.scaleAttack(effect.amount);
+                            playerHp -= std::max(0, enemy.scaleAttack(effect.amount) - attackReduction);
                             enemy.remove(StatusType::Piercing);
                             piercingUsed = true;
                         } else applyDataEffect(effect, i, playerHp, board, rng, effectsEnabled);
@@ -462,7 +464,7 @@ struct Combat {
                 }
                 enemy.remove(StatusType::Charmed);
             } else if (move.type == EnemyMoveType::Attack && enemy.has(StatusType::Piercing)) {
-                playerHp -= hit;
+                playerHp -= std::max(0, hit - attackReduction);
                 enemy.remove(StatusType::Piercing);
             }
             enemy.remove(StatusType::Tricky);

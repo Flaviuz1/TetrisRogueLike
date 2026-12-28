@@ -44,13 +44,19 @@ FightStats playFight(Game& game, bool boss, const std::vector<std::string>& enem
     for (int turn = 0; turn < SIM_FIGHT_TURN_LIMIT && game.hp > 0 && !combat.won(); ++turn) {
         game.board.clearPieces();
         for (Piece& piece : game.hand) placeGreedy(game.board, piece);
-        ScoreResult score = calculateScore(game.board, &game.rng, game.effectsEnabled);
-        int incoming = combat.incoming();
-        game.hp -= std::max(0, incoming - score.score);
+        ScoreResult score = calculateScore(game.board, &game.rng, game.effectsEnabled, &game.relics, combat.turn, &game.relicData);
+        int incoming = combat.incoming(game.relicValue("warm_cloak"));
+        game.damagePlayer(std::max(0, incoming - score.score));
         combat.splitDamage(std::max(0, score.score - incoming));
         stats.turns++;
         if (!combat.won() && game.hp > 0) {
-            combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled);
+            int hpBefore = game.hp;
+            combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled, game.relicValue("warm_cloak"));
+            if (game.hp < hpBefore && game.hasRelic("emergency_kit") && !game.emergencyKitUsed) {
+                game.hp = std::min(HEAL_BASE_HP, game.hp + game.relicValue("emergency_kit"));
+                game.emergencyKitUsed = true;
+            }
+            if (game.hp <= 0 && game.hasRelic("second_wind") && !game.secondWindUsed) { game.hp = 1; game.secondWindUsed = true; }
         }
         int drawLess = combat.drawLessNextTurn;
         combat.drawLessNextTurn = 0;
@@ -95,7 +101,10 @@ RunStats playRun(unsigned int seed) {
             stats.hpLost += fight.hpLost;
             if (!fight.won) return stats;
             if (node->type == MapNodeType::Fight) game.money += 25;
-            else if (elite) game.relics.push_back(ELITE_RELIC_ID);
+            else if (elite) {
+                std::string relic = game.randomRelicId();
+                if (!relic.empty()) game.addRelic(relic);
+            }
             else if (game.currentAct == MAX_ACTS) { stats.won = true; return stats; }
             else { game.advanceAct(); current = -1; }
         } else if (node->type == MapNodeType::Rest) {

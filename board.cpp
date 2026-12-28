@@ -35,6 +35,7 @@ struct Slot {
     int pieceId = 0;                   // 0 = empty
     SquareMod mod = SquareMod::None;
     PieceMod pieceMod = PieceMod::None;
+    int relicBonusChips = 0;
     TileEffect tileEffect = TileEffect::None;
     bool temporaryTileEffect = false;
 };
@@ -70,12 +71,13 @@ struct Board {
             slot.pieceId = piece.id;
             slot.mod = c.mod;
             slot.pieceMod = piece.mod;
+            slot.relicBonusChips = piece.relicBonusChips;
         }
     }
     void remove(int id) {
         for (auto& row : grid)
             for (auto& slot : row)
-                if (slot.pieceId == id) { slot.pieceId = 0; slot.mod = SquareMod::None; slot.pieceMod = PieceMod::None; }
+                if (slot.pieceId == id) { slot.pieceId = 0; slot.mod = SquareMod::None; slot.pieceMod = PieceMod::None; slot.relicBonusChips = 0; }
     }
     bool has(int id) const {
         for (const auto& row : grid)
@@ -88,6 +90,7 @@ struct Board {
             slot.pieceId = 0;
             slot.mod = SquareMod::None;
             slot.pieceMod = PieceMod::None;
+            slot.relicBonusChips = 0;
         }
     }
     void clearTemporaryTileEffects() {

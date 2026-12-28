@@ -15,3 +15,6 @@ Reward offers are sampled uniformly from the non-relic item definitions; rarity 
 ## M6
 
 A shop samples only items the player can currently afford; after any purchase, newly unaffordable offers disappear. Reroll costs $10 once per visit. Rest removal is free and does not increase the shop's removal price. Event effect items enter owned inventory so the player can apply them in the lab.
+## M7
+
+Relic IDs are unique per run; duplicate grants are ignored. Relic values and descriptions come from `data/relics.json`, while shop prices are mirrored in `data/items.json` and checked at startup. Elite/boss relic rewards sample uniformly from unowned relics. The final boss relic is granted before the current run-reset flow; M9's run summary will preserve the completed run view.

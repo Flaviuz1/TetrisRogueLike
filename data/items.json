@@ -486,6 +486,193 @@
       "effect": "Thorns"
     },
     {
+      "id": "rest_rare_buff",
+      "kind": "tile_effect",
+      "rarity": "rare",
+      "price": 0,
+      "effect": "Buff"
+    },
+    {
+      "id": "ruler",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 60
+    },
+    {
+      "id": "corner_office",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 45
+    },
+    {
+      "id": "spare_hand",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 80
+    },
+    {
+      "id": "tight_fit",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "minimalist",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 50
+    },
+    {
+      "id": "piggy_bank",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "thick_skin",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 70
+    },
+    {
+      "id": "second_wind",
+      "kind": "relic",
+      "rarity": "legendary",
+      "price": 120
+    },
+    {
+      "id": "mirror",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 70
+    },
+    {
+      "id": "snowball",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 80
+    },
+    {
+      "id": "field_rations",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 35
+    },
+    {
+      "id": "first_strike",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 50
+    },
+    {
+      "id": "blueprint",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "edge_runner",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 35
+    },
+    {
+      "id": "small_piece_policy",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "wide_load",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 35
+    },
+    {
+      "id": "full_house",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 70
+    },
+    {
+      "id": "open_book",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 45
+    },
+    {
+      "id": "symmetry",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 75
+    },
+    {
+      "id": "long_line",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "single_square",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 50
+    },
+    {
+      "id": "scrap_dealer",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 30
+    },
+    {
+      "id": "steady_income",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 45
+    },
+    {
+      "id": "drafting_fee",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 30
+    },
+    {
+      "id": "emergency_kit",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 65
+    },
+    {
+      "id": "warm_cloak",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "coupon",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 55
+    },
+    {
+      "id": "loyalty_card",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 70
+    },
+    {
+      "id": "bargain_stamp",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 65
+    },
+    {
+      "id": "merchant_map",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 50
+    },
+    {
       "id": "elite_memento",
       "kind": "relic",
       "rarity": "rare",
@@ -502,19 +689,6 @@
       "kind": "relic",
       "rarity": "uncommon",
       "price": 35
-    },
-    {
-      "id": "relic_sleeping_coin",
-      "kind": "relic",
-      "rarity": "rare",
-      "price": 50
-    },
-    {
-      "id": "rest_rare_buff",
-      "kind": "tile_effect",
-      "rarity": "rare",
-      "price": 0,
-      "effect": "Buff"
     }
   ]
 }

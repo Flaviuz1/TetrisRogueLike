@@ -6,11 +6,11 @@
 #include "enemy_data.cpp"
 #include "item_data.cpp"
 #include "event_data.cpp"
+#include "relic_data.cpp"
 #include <algorithm>
 #include <random>
 
 constexpr int MAX_ACTS = 4;
-constexpr const char* ELITE_RELIC_ID = "elite_memento";
 constexpr int REMOVE_PIECE_BASE_PRICE = 75;
 constexpr int REMOVE_PIECE_PRICE_STEP = 25;
 
@@ -27,6 +27,7 @@ struct Game {
     EnemyData enemyData;
     ItemData itemData;
     EventData eventData;
+    RelicData relicData;
     std::map<int, EnemyFightPools> remainingFights;
     int currentAct = 1;
     int normalFightsStarted = 0;
@@ -36,6 +37,8 @@ struct Game {
     int hp = 1000;
     int money = 0;
     bool effectsEnabled = true;
+    bool secondWindUsed = false;
+    bool emergencyKitUsed = false;
     int nextId = 1;                    // 0 means "empty" on the board
     unsigned int seed = std::random_device{}();
     std::mt19937 rng{seed};
@@ -44,6 +47,16 @@ struct Game {
         enemyData.load("data/enemies.json");
         itemData.load("data/items.json");
         eventData.load("data/events.json");
+        relicData.load("data/relics.json");
+        for (const auto& [id, item] : itemData.items) if (item.kind == "relic") {
+            const RelicDefinition& relic = relicData.get(id);
+            if (item.price != relic.price) throw std::runtime_error("Relic price mismatch for " + id);
+        }
+        for (const auto& [id, relic] : relicData.relics) {
+            (void)relic;
+            if (!itemData.items.contains(id) || itemData.get(id).kind != "relic")
+                throw std::runtime_error("Relic is missing its item definition: " + id);
+        }
         for (const EventDefinition& event : eventData.events) {
             if (!event.requiresRelic.empty() && itemData.get(event.requiresRelic).kind != "relic")
                 throw std::runtime_error("Event requires a non-relic item: " + event.requiresRelic);
@@ -66,6 +79,8 @@ struct Game {
         tileUpgrades.clear();
         relics.clear();
         ownedEffects.clear();
+        secondWindUsed = false;
+        emergencyKitUsed = false;
         piecesRemoved = 0;
         remainingFights = enemyData.fights;
         for (auto& [act, pools] : remainingFights) {
@@ -114,8 +129,40 @@ struct Game {
     void grantItem(const ItemDefinition& item) {
         if (item.kind == "piece") drawPile.push_back(make(item.shape));
         else if (item.kind == "addon") addons.push_back(make(item.shape));
-        else if (item.kind == "relic") relics.push_back(item.id);
+        else if (item.kind == "relic") addRelic(item.id);
         else ownedEffects.push_back(item.id);
+    }
+    bool hasRelic(const std::string& id) const {
+        return std::find(relics.begin(), relics.end(), id) != relics.end();
+    }
+    void addRelic(const std::string& id) {
+        (void)relicData.get(id);
+        if (!hasRelic(id)) relics.push_back(id);
+    }
+    std::string randomRelicId() {
+        std::vector<std::string> available;
+        for (const auto& [id, definition] : relicData.relics) {
+            (void)definition;
+            if (!hasRelic(id)) available.push_back(id);
+        }
+        if (available.empty()) return {};
+        std::uniform_int_distribution<int> pick(0, static_cast<int>(available.size()) - 1);
+        return available[pick(rng)];
+    }
+    int relicValue(const std::string& id) const {
+        return hasRelic(id) ? relicData.get(id).value : 0;
+    }
+    void damagePlayer(int amount) {
+        if (amount <= 0) return;
+        int hpBefore = hp;
+        if (hp - amount <= 0 && hasRelic("second_wind") && !secondWindUsed) {
+            hp = 1;
+            secondWindUsed = true;
+        } else hp -= amount;
+        if (hp < hpBefore && hasRelic("emergency_kit") && !emergencyKitUsed) {
+            hp = std::min(HEAL_BASE_HP, hp + relicValue("emergency_kit"));
+            emergencyKitUsed = true;
+        }
     }
     int removePiecePrice() const { return REMOVE_PIECE_BASE_PRICE + piecesRemoved * REMOVE_PIECE_PRICE_STEP; }
     int deckSize() const { return static_cast<int>(drawPile.size() + hand.size() + discard.size()); }
@@ -136,6 +183,7 @@ struct Game {
         hand.clear();
         discard.clear();
         board.clear();
+        emergencyKitUsed = false;
         for (const TileUpgrade& upgrade : tileUpgrades)
             board.setTileEffect(upgrade.at, upgrade.effect);
         effectsEnabled = true;
@@ -153,7 +201,8 @@ struct Game {
         drawTurn();
     }
     void drawTurn(int drawLess = 0) {
-        size_t drawCount = static_cast<size_t>(std::max(0, DRAW_PER_TURN - drawLess));
+        int baseDraw = hasRelic("spare_hand") ? relicValue("spare_hand") : DRAW_PER_TURN;
+        size_t drawCount = static_cast<size_t>(std::max(0, baseDraw - drawLess));
         size_t drawTarget = hand.size() + drawCount;
         while (hand.size() < drawTarget) {
             if (drawPile.empty()) {
@@ -172,6 +221,7 @@ struct Game {
         std::vector<Piece> kept;
         for (auto& p : hand) {
             p.cannotPlaceThisTurn = false;
+            p.relicBonusChips = 0;
             if (holdUnplaced && !board.has(p.id)) kept.push_back(std::move(p));
             else discard.push_back(std::move(p));
         }
