@@ -80,8 +80,10 @@ class MapScene : public Scene {
             case MapNodeType::Lab:
                 scenes.push(std::make_unique<LabScene>(game));
                 break;
-            case MapNodeType::Shop:
             case MapNodeType::Event:
+                scenes.push(std::make_unique<FightRewardScene>(game, true));
+                break;
+            case MapNodeType::Shop:
                 scenes.push(std::make_unique<MapNoticeScene>("Coming soon"));
                 break;
             case MapNodeType::Rest: {
@@ -118,6 +120,7 @@ public:
         DrawRectangle(0, 0, SIDE_PANEL_W, SCREEN_H, Fade(DARKGRAY, 0.6f));
         DrawText("Run map", MAP_TITLE_X, MAP_TITLE_Y, MAP_TITLE_SIZE, WHITE);
         DrawText(TextFormat("HP: %d", game.hp), MAP_HP_X, MAP_HP_Y, MAP_STATUS_FONT_SIZE, WHITE);
+        DrawText(TextFormat("Money: $%d", game.money), MAP_HP_X, MAP_HP_Y + 42, MAP_STATUS_FONT_SIZE, GOLD);
         DrawText("F Fight   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
 
         BeginScissorMode(SIDE_PANEL_W, static_cast<int>(MAP_VIEW_TOP),

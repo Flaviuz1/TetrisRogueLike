@@ -8,6 +8,10 @@ class LabScene : public Scene {
     static constexpr float SQUARE = 90;       // size on the work area
     static constexpr float SMALL = 45;        // size in the tray
     static constexpr Rectangle BUTTON{ 860, 920, 200, 60 };
+    static constexpr int MAX_LAB_ACTIONS = 3;
+    static constexpr Rectangle CELL_EFFECT_BUTTON{ 1160, 650, 250, 54 };
+    static constexpr Rectangle PIECE_EFFECT_BUTTON{ 1160, 715, 250, 54 };
+    static constexpr Rectangle TILE_EFFECT_BUTTON{ 1160, 780, 250, 54 };
 
     struct Addon {
         Piece shape;
@@ -21,6 +25,7 @@ class LabScene : public Scene {
     std::vector<Piece> choices;        // copies of the deck, if none was chosen
     std::vector<Addon> addons;
     int held = -1;                     // index in addons, -1 = nothing
+    int actions = 0;
     Vector2 origin{};                  // screen position of the piece's (0,0)
 
     void choose(const Piece& piece) {
@@ -88,6 +93,7 @@ class LabScene : public Scene {
         if (!piece || !anyConnected()) return;
 
         piece->cells = cells;
+        piece->mod = base.mod;
         piece->normalize();
         piece->pos = base.pos;         // so it flies back from the lab
         piece->size = base.size;
@@ -114,7 +120,10 @@ public:
     // pieceId = 0 lets the player pick (for a lab found on the path)
     LabScene(Game& game, int pieceId = 0) : game(game) {
         for (size_t i = 0; i < game.addons.size(); i++) {
-            Addon a{ game.addons[i] };
+            Piece plain = game.addons[i];
+            plain.cells = {{0, 0}};
+            plain.mod = PieceMod::None;
+            Addon a{ plain };
             a.shape.home = { i % 2 ? 1650.0f : 120.0f, 120.0f + (i / 2) * 170 };
             a.shape.pos = a.shape.target = a.shape.home;
             a.shape.size = a.shape.targetSize = SMALL;
@@ -158,7 +167,28 @@ public:
             if (i != held) addons[i].shape.animate();
 
         if (held < 0) {
+            auto spendEffect = [&](Rectangle button, int kind) {
+                if (actions >= MAX_LAB_ACTIONS || !clicked(button)) return false;
+                if (kind == 0) {
+                    auto cell = std::find_if(base.cells.begin(), base.cells.end(), [](const Cell& c) { return c.mod == SquareMod::None; });
+                    if (cell == base.cells.end()) return false;
+                    cell->mod = SquareMod::Strong;
+                    if (Piece* target = game.find(base.id)) target->cells = base.cells;
+                } else if (kind == 1) {
+                    if (base.mod != PieceMod::None) return false;
+                    base.mod = PieceMod::United;
+                    if (Piece* target = game.find(base.id)) target->mod = base.mod;
+                } else {
+                    game.tileUpgrades.push_back(TileEffect::Buff);
+                }
+                ++actions;
+                return true;
+            };
+            if (spendEffect(CELL_EFFECT_BUTTON, 0) ||
+                spendEffect(PIECE_EFFECT_BUTTON, 1) ||
+                spendEffect(TILE_EFFECT_BUTTON, 2)) return;
             if (clicked(BUTTON)) { apply(); scenes.pop(); return; }
+            if (actions >= MAX_LAB_ACTIONS) return;
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 for (int i = (int)addons.size() - 1; i >= 0; i--)
                     if (addons[i].shape.contains(mouse)) {
@@ -177,10 +207,12 @@ public:
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
             GridPos at = a.shape.dropCell(mouse, origin, SQUARE);
             if (fits(a.shape, at.x, at.y)) {
+                if (actions >= MAX_LAB_ACTIONS) { a.shape.moveTo(a.shape.home, SMALL); held = -1; return; }
                 a.placed = true;
                 a.gx = at.x;
                 a.gy = at.y;
                 a.shape.moveTo({origin.x + at.x * SQUARE, origin.y + at.y * SQUARE}, SQUARE);
+                ++actions;
             } else {
                 a.shape.moveTo(a.shape.home, SMALL);
             }
@@ -196,14 +228,20 @@ public:
             drawButton(BUTTON, "Leave", DARKGRAY);
             return;
         }
-        DrawText("Drag addons so they touch the piece.  R rotate, F flip, Esc cancel", 460, 50, 28, GRAY);
+        DrawText(TextFormat("Lab actions: %d / %d. Drag a plain cell to add it. R rotate, F flip", actions, MAX_LAB_ACTIONS), 460, 50, 26, GRAY);
         std::vector<bool> used;
         build(used);
         base.draw();
         for (int i = 0; i < (int)addons.size(); i++)   // faded = placed but not connected
             if (i != held) addons[i].shape.draw(addons[i].placed && !used[i] ? 0.4f : 1.0f);
         if (held >= 0) addons[held].shape.draw();
+        DrawText("Add Strong cell effect", (int)CELL_EFFECT_BUTTON.x, (int)CELL_EFFECT_BUTTON.y - 25, 18, WHITE);
+        DrawText("Add United piece effect", (int)PIECE_EFFECT_BUTTON.x, (int)PIECE_EFFECT_BUTTON.y - 25, 18, WHITE);
+        DrawText("Add Buff tile effect", (int)TILE_EFFECT_BUTTON.x, (int)TILE_EFFECT_BUTTON.y - 25, 18, WHITE);
+        drawButton(CELL_EFFECT_BUTTON, "Cell effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
+        drawButton(PIECE_EFFECT_BUTTON, "Piece effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
+        drawButton(TILE_EFFECT_BUTTON, "Tile effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
         bool any = anyConnected();
-        drawButton(BUTTON, any ? "Done" : "Nevermind", any ? DARKGREEN : DARKGRAY);
+        drawButton(BUTTON, any || actions > 0 ? "Done" : "Nevermind", any || actions > 0 ? DARKGREEN : DARKGRAY);
     }
 };

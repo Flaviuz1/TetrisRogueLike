@@ -7,8 +7,13 @@
 #include <cstdlib>
 #include <vector>
 
-enum class SquareMod { None };
-enum class PieceMod { None };
+enum class SquareMod { None, Strong, TeamPlayer, Couple, Charisma, BleedingEdge, SleepingPills, PackOf6 };
+enum class PieceMod { None, MagicFamily, United, LazyGenius, Wordle, NoTax, Vodka, Bribe };
+
+constexpr float CELL_EFFECT_MARKER_RADIUS_SCALE = 0.12f;
+constexpr float PIECE_EFFECT_MARKER_RADIUS_SCALE = 0.16f;
+constexpr float PIECE_EFFECT_MARKER_INSET = 2.0f;
+constexpr float CELL_EFFECT_MARKER_INSET = 2.0f;
 
 struct Cell {
     int x, y;                          // offset inside the piece
@@ -21,6 +26,8 @@ struct Piece {
     int id = 0;                        // unique per copy
     std::vector<Cell> cells;
     PieceMod mod = PieceMod::None;     // upgrade on the whole piece
+    bool cannotPlaceThisTurn = false;
+
 
     Vector2 pos{0, 0};                 // where it is drawn now
     Vector2 target{0, 0};              // where it is heading
@@ -105,6 +112,18 @@ struct Piece {
             Rectangle r{ pos.x + c.x * size, pos.y + c.y * size, size, size };
             DrawRectangleRec(r, Fade(colors[id % 6], alpha));
             DrawRectangleLinesEx(r, 3, BLACK);
+            if (c.mod != SquareMod::None) {
+                float radius = std::max(4.0f, size * CELL_EFFECT_MARKER_RADIUS_SCALE);
+                Vector2 marker{r.x + size - radius - CELL_EFFECT_MARKER_INSET, r.y + radius + CELL_EFFECT_MARKER_INSET};
+                DrawCircleV(marker, radius, SKYBLUE);
+                DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
+            }
+        }
+        if (mod != PieceMod::None) {
+            float radius = std::max(5.0f, size * PIECE_EFFECT_MARKER_RADIUS_SCALE);
+            Vector2 marker{pos.x + radius + PIECE_EFFECT_MARKER_INSET, pos.y + radius + PIECE_EFFECT_MARKER_INSET};
+            DrawCircleV(marker, radius, ORANGE);
+            DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
         }
     }
 };
