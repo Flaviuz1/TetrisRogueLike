@@ -12,3 +12,6 @@ Elite wins currently grant the placeholder id `elite_memento`, tracked by the ru
 ## M5
 
 Reward offers are sampled uniformly from the non-relic item definitions; rarity affects price and display data but does not weight the offer roll yet. Effect rewards are applied immediately to a player-selected target. Effects acquired as inventory items (such as shop purchases) can be spent in the lab. Couple automatically assigns the chosen cell and one adjacent empty cell as its pair.
+## M6
+
+A shop samples only items the player can currently afford; after any purchase, newly unaffordable offers disappear. Reroll costs $10 once per visit. Rest removal is free and does not increase the shop's removal price. Event effect items enter owned inventory so the player can apply them in the lab.

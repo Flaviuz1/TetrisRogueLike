@@ -146,6 +146,18 @@ int main() {
             "boss uses its phase two loop");
     Game poolGame;
     require(poolGame.itemData.items.size() >= 40, "data-driven item catalog loaded");
+    require(poolGame.eventData.events.size() >= 20, "twenty data-driven events loaded");
+    bool hasConditionalEvent = false;
+    bool hasEventFight = false;
+    bool hasGamble = false;
+    for (const EventDefinition& event : poolGame.eventData.events) {
+        if (!event.requiresRelic.empty()) hasConditionalEvent = true;
+        for (const EventChoice& choice : event.choices) {
+            hasEventFight = hasEventFight || choice.fight;
+            hasGamble = hasGamble || !choice.gamble.empty();
+        }
+    }
+    require(hasConditionalEvent && hasEventFight && hasGamble, "events include relic gate, event fight, and gamble");
     require(poolGame.itemData.get("cell_Couple").effect == "Couple", "Couple is available as an item");
     require(poolGame.itemData.get("piece_effect_Wordle").effect == "Wordle", "Wordle is available as an item");
     poolGame.grantItem(poolGame.itemData.get("cell_Couple"));

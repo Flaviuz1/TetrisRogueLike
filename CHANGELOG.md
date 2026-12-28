@@ -37,3 +37,10 @@
 - Lab effect controls consume owned effects and tile effects persist at selected coordinates. Addons remain consumable lab materials; the three-action cap remains.
 - Added the deck viewer on D and a button on the map and board. It lists every piece in draw pile, hand, and discard with its effects.
 - Tests verify catalog load and Couple/Wordle availability. Game, tests, and simulator compile; game launch check passes.
+## M6 — Shop, rest, events
+
+- Shops now offer affordable pieces, effects, addons, and relics; one reroll costs $10. Piece removal starts at $75 and rises by $25 per shop removal.
+- Rest nodes offer a 30% heal, a player-placed permanent Buff tile, or free piece removal.
+- Added 20 data-driven events with two or three choices each, including a weighted gamble, a bargain, an event fight, and a relic-gated event.
+- Event item references and relic gates are checked at startup. Tests confirm event count, special event types, and item catalog availability.
+- Game, tests, and simulator compile; game launch check passes.

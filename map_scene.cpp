@@ -1,5 +1,7 @@
 #pragma once
 #include "board_scene.cpp"
+#include "event_scene.cpp"
+#include "shop_rest_scenes.cpp"
 
 constexpr int MAP_STATUS_FONT_SIZE = 30;
 constexpr int MAP_LEGEND_FONT_SIZE = 22;
@@ -85,17 +87,14 @@ class MapScene : public Scene {
                 scenes.push(std::make_unique<LabScene>(game));
                 break;
             case MapNodeType::Event:
-                scenes.push(std::make_unique<FightRewardScene>(game, true));
+                scenes.push(std::make_unique<EventScene>(game));
                 break;
             case MapNodeType::Shop:
-                scenes.push(std::make_unique<MapNoticeScene>("Coming soon"));
+                scenes.push(std::make_unique<ShopScene>(game));
                 break;
-            case MapNodeType::Rest: {
-                constexpr int healAmount = HEAL_BASE_HP * HEAL_PERCENT / 100;
-                game.hp = std::min(HEAL_BASE_HP, game.hp + healAmount);
-                scenes.push(std::make_unique<MapNoticeScene>("Rested. HP restored."));
+            case MapNodeType::Rest:
+                scenes.push(std::make_unique<RestScene>(game));
                 break;
-            }
         }
     }
 

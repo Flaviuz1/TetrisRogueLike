@@ -4,7 +4,7 @@
       "id": "piece_dot",
       "kind": "piece",
       "rarity": "common",
-      "price": 45,
+      "price": 20,
       "shape": [
         [
           0,
@@ -16,7 +16,7 @@
       "id": "piece_domino",
       "kind": "piece",
       "rarity": "common",
-      "price": 50,
+      "price": 20,
       "shape": [
         [
           0,
@@ -32,7 +32,7 @@
       "id": "piece_corner",
       "kind": "piece",
       "rarity": "common",
-      "price": 55,
+      "price": 20,
       "shape": [
         [
           0,
@@ -52,7 +52,7 @@
       "id": "piece_tee",
       "kind": "piece",
       "rarity": "common",
-      "price": 60,
+      "price": 20,
       "shape": [
         [
           0,
@@ -76,7 +76,7 @@
       "id": "piece_line4",
       "kind": "piece",
       "rarity": "common",
-      "price": 65,
+      "price": 20,
       "shape": [
         [
           0,
@@ -100,7 +100,7 @@
       "id": "piece_square",
       "kind": "piece",
       "rarity": "uncommon",
-      "price": 70,
+      "price": 20,
       "shape": [
         [
           0,
@@ -124,7 +124,7 @@
       "id": "piece_plus5",
       "kind": "piece",
       "rarity": "uncommon",
-      "price": 75,
+      "price": 20,
       "shape": [
         [
           1,
@@ -152,7 +152,7 @@
       "id": "piece_stairs5",
       "kind": "piece",
       "rarity": "uncommon",
-      "price": 80,
+      "price": 20,
       "shape": [
         [
           0,
@@ -180,7 +180,7 @@
       "id": "addon_dot",
       "kind": "addon",
       "rarity": "common",
-      "price": 30,
+      "price": 10,
       "shape": [
         [
           0,
@@ -192,7 +192,7 @@
       "id": "addon_domino",
       "kind": "addon",
       "rarity": "common",
-      "price": 35,
+      "price": 10,
       "shape": [
         [
           0,
@@ -208,7 +208,7 @@
       "id": "addon_corner",
       "kind": "addon",
       "rarity": "common",
-      "price": 40,
+      "price": 10,
       "shape": [
         [
           0,
@@ -228,7 +228,7 @@
       "id": "addon_tee",
       "kind": "addon",
       "rarity": "common",
-      "price": 45,
+      "price": 10,
       "shape": [
         [
           0,
@@ -252,7 +252,7 @@
       "id": "addon_line4",
       "kind": "addon",
       "rarity": "uncommon",
-      "price": 50,
+      "price": 10,
       "shape": [
         [
           0,
@@ -276,7 +276,7 @@
       "id": "addon_square",
       "kind": "addon",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 10,
       "shape": [
         [
           0,
@@ -300,154 +300,154 @@
       "id": "cell_Strong",
       "kind": "cell_effect",
       "rarity": "common",
-      "price": 30,
+      "price": 21,
       "effect": "Strong"
     },
     {
       "id": "cell_TeamPlayer",
       "kind": "cell_effect",
       "rarity": "uncommon",
-      "price": 45,
+      "price": 20,
       "effect": "TeamPlayer"
     },
     {
       "id": "cell_Couple",
       "kind": "cell_effect",
       "rarity": "rare",
-      "price": 70,
+      "price": 21,
       "effect": "Couple"
     },
     {
       "id": "cell_Charisma",
       "kind": "cell_effect",
       "rarity": "uncommon",
-      "price": 50,
+      "price": 17,
       "effect": "Charisma"
     },
     {
       "id": "cell_BleedingEdge",
       "kind": "cell_effect",
       "rarity": "common",
-      "price": 35,
+      "price": 18,
       "effect": "BleedingEdge"
     },
     {
       "id": "cell_SleepingPills",
       "kind": "cell_effect",
       "rarity": "uncommon",
-      "price": 50,
+      "price": 17,
       "effect": "SleepingPills"
     },
     {
       "id": "cell_PackOf6",
       "kind": "cell_effect",
       "rarity": "rare",
-      "price": 75,
+      "price": 18,
       "effect": "PackOf6"
     },
     {
       "id": "piece_effect_MagicFamily",
       "kind": "piece_effect",
       "rarity": "rare",
-      "price": 80,
+      "price": 22,
       "effect": "MagicFamily"
     },
     {
       "id": "piece_effect_United",
       "kind": "piece_effect",
       "rarity": "common",
-      "price": 35,
+      "price": 25,
       "effect": "United"
     },
     {
       "id": "piece_effect_LazyGenius",
       "kind": "piece_effect",
       "rarity": "rare",
-      "price": 85,
+      "price": 21,
       "effect": "LazyGenius"
     },
     {
       "id": "piece_effect_Wordle",
       "kind": "piece_effect",
       "rarity": "rare",
-      "price": 80,
+      "price": 22,
       "effect": "Wordle"
     },
     {
       "id": "piece_effect_NoTax",
       "kind": "piece_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 21,
       "effect": "NoTax"
     },
     {
       "id": "piece_effect_Vodka",
       "kind": "piece_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 21,
       "effect": "Vodka"
     },
     {
       "id": "piece_effect_Bribe",
       "kind": "piece_effect",
       "rarity": "rare",
-      "price": 90,
+      "price": 20,
       "effect": "Bribe"
     },
     {
       "id": "tile_Buff",
       "kind": "tile_effect",
       "rarity": "common",
-      "price": 30,
+      "price": 20,
       "effect": "Buff"
     },
     {
       "id": "tile_Claustrophobic",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 50,
+      "price": 19,
       "effect": "Claustrophobic"
     },
     {
       "id": "tile_Excel",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 24,
       "effect": "Excel"
     },
     {
       "id": "tile_HoldEm",
       "kind": "tile_effect",
       "rarity": "rare",
-      "price": 75,
+      "price": 23,
       "effect": "HoldEm"
     },
     {
       "id": "tile_BigBoy",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 50,
+      "price": 19,
       "effect": "BigBoy"
     },
     {
       "id": "tile_Mad",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 24,
       "effect": "Mad"
     },
     {
       "id": "tile_Bath",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 24,
       "effect": "Bath"
     },
     {
       "id": "tile_HardWork",
       "kind": "tile_effect",
       "rarity": "uncommon",
-      "price": 55,
+      "price": 24,
       "effect": "HardWork"
     },
     {
@@ -489,7 +489,32 @@
       "id": "elite_memento",
       "kind": "relic",
       "rarity": "rare",
-      "price": 0
+      "price": 25
+    },
+    {
+      "id": "relic_tarnished_badge",
+      "kind": "relic",
+      "rarity": "common",
+      "price": 25
+    },
+    {
+      "id": "relic_mirror_shard",
+      "kind": "relic",
+      "rarity": "uncommon",
+      "price": 35
+    },
+    {
+      "id": "relic_sleeping_coin",
+      "kind": "relic",
+      "rarity": "rare",
+      "price": 50
+    },
+    {
+      "id": "rest_rare_buff",
+      "kind": "tile_effect",
+      "rarity": "rare",
+      "price": 0,
+      "effect": "Buff"
     }
   ]
 }

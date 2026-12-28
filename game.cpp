@@ -5,11 +5,14 @@
 #include "map.cpp"
 #include "enemy_data.cpp"
 #include "item_data.cpp"
+#include "event_data.cpp"
 #include <algorithm>
 #include <random>
 
 constexpr int MAX_ACTS = 4;
 constexpr const char* ELITE_RELIC_ID = "elite_memento";
+constexpr int REMOVE_PIECE_BASE_PRICE = 75;
+constexpr int REMOVE_PIECE_PRICE_STEP = 25;
 
 struct Game {
     static constexpr int DRAW_PER_TURN = 4;
@@ -23,11 +26,13 @@ struct Game {
     RunMap map;
     EnemyData enemyData;
     ItemData itemData;
+    EventData eventData;
     std::map<int, EnemyFightPools> remainingFights;
     int currentAct = 1;
     int normalFightsStarted = 0;
     std::vector<std::string> relics;
     std::vector<std::string> ownedEffects;
+    int piecesRemoved = 0;
     int hp = 1000;
     int money = 0;
     bool effectsEnabled = true;
@@ -38,6 +43,13 @@ struct Game {
     Game() {
         enemyData.load("data/enemies.json");
         itemData.load("data/items.json");
+        eventData.load("data/events.json");
+        for (const EventDefinition& event : eventData.events) {
+            if (!event.requiresRelic.empty() && itemData.get(event.requiresRelic).kind != "relic")
+                throw std::runtime_error("Event requires a non-relic item: " + event.requiresRelic);
+            for (const EventChoice& choice : event.choices)
+                if (!choice.itemId.empty()) (void)itemData.get(choice.itemId);
+        }
     }
 
     Piece make(const Shape& shape) {
@@ -54,6 +66,7 @@ struct Game {
         tileUpgrades.clear();
         relics.clear();
         ownedEffects.clear();
+        piecesRemoved = 0;
         remainingFights = enemyData.fights;
         for (auto& [act, pools] : remainingFights) {
             (void)act;
@@ -103,6 +116,19 @@ struct Game {
         else if (item.kind == "addon") addons.push_back(make(item.shape));
         else if (item.kind == "relic") relics.push_back(item.id);
         else ownedEffects.push_back(item.id);
+    }
+    int removePiecePrice() const { return REMOVE_PIECE_BASE_PRICE + piecesRemoved * REMOVE_PIECE_PRICE_STEP; }
+    int deckSize() const { return static_cast<int>(drawPile.size() + hand.size() + discard.size()); }
+    bool removePiece(int id) {
+        auto eraseId = [id](std::vector<Piece>& pieces) {
+            auto found = std::find_if(pieces.begin(), pieces.end(), [id](const Piece& piece) { return piece.id == id; });
+            if (found == pieces.end()) return false;
+            pieces.erase(found);
+            return true;
+        };
+        bool removed = eraseId(drawPile) || eraseId(hand) || eraseId(discard);
+        if (removed) board.remove(id);
+        return removed;
     }
     void startFight() {
         drawPile.insert(drawPile.end(), std::make_move_iterator(hand.begin()), std::make_move_iterator(hand.end()));
