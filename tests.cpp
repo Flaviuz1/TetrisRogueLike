@@ -102,10 +102,14 @@ int main() {
         mapRng.seed(static_cast<unsigned int>(seed));
         RunMap map;
         map.generate(mapRng);
-        int shops = 0, labs = 0, rests = 0;
+        int shops = 0, labs = 0, rests = 0, elites = 0;
         for (const MapNode& node : map.nodes) {
             if (node.type == MapNodeType::Shop) ++shops;
             if (node.type == MapNodeType::Lab) ++labs;
+            if (node.type == MapNodeType::Elite) {
+                ++elites;
+                require(node.floor >= MAP_ELITE_FIRST_FLOOR, "elite does not appear before floor five");
+            }
             if (node.type == MapNodeType::Rest && node.floor > 1 && node.floor < MAP_FLOORS) ++rests;
             if (node.floor == 1) require(node.type == MapNodeType::Fight, "map floor one is Fight");
             if (node.floor == MAP_FLOORS) require(node.type == MapNodeType::Rest, "map floor twelve is Rest");
@@ -114,6 +118,7 @@ int main() {
         }
         require(shops >= MAP_MIN_SHOPS && labs >= MAP_MIN_LABS && rests >= MAP_MIN_RANDOM_RESTS,
                 "map has minimum node types");
+        require(elites > 0, "map includes at least one elite");
     }
 
     EnemyData data;
@@ -146,6 +151,15 @@ int main() {
     require(poolGame.remainingFights[1].easy.size() == 2, "first three normal fights draw from easy pool");
     poolGame.chooseFight();
     require(poolGame.remainingFights[1].hard.size() == 7, "later normal fights draw from hard pool");
+    Game acts;
+    acts.rng.seed(33);
+    acts.newRun(CLASSIC_DECK);
+    acts.tileUpgrades.push_back({TileEffect::Buff, {0, 0}});
+    acts.advanceAct();
+    require(acts.currentAct == 2 && acts.board.size == 5, "second act grows board to five");
+    require(acts.tileUpgrades[0].at.x == 0 && acts.tileUpgrades[0].at.y == 0, "tile upgrade position survives board growth");
+    acts.advanceAct(); acts.advanceAct();
+    require(acts.currentAct == 4 && acts.board.size == 7, "fourth act grows board to seven");
 
     std::cout << "All tests passed.\n";
     return 0;

@@ -34,17 +34,21 @@ class FightResultScene : public Scene {
     Game& game;
     bool victory;
     bool boss;
+    bool elite;
 public:
-    FightResultScene(Game& game, bool victory, bool boss) : game(game), victory(victory), boss(boss) {}
+    FightResultScene(Game& game, bool victory, bool boss, bool elite) : game(game), victory(victory), boss(boss), elite(elite) {}
     void update(Scenes& scenes) override {
         if (IsKeyPressed(KEY_ENTER) || clicked(RESULT_BUTTON)) {
-            if (!victory || boss) game.newRun(CLASSIC_DECK);
-            else scenes.push(std::make_unique<FightRewardScene>(game));
+            if (!victory) game.newRun(CLASSIC_DECK);
+            else if (boss && game.currentAct < MAX_ACTS) game.advanceAct();
+            else if (boss) game.newRun(CLASSIC_DECK);
+            else if (elite) game.relics.push_back(ELITE_RELIC_ID);
+            if (victory && !boss) scenes.push(std::make_unique<FightRewardScene>(game));
             scenes.pop();
         }
     }
     void draw() const override {
-        const char* message = boss && victory ? "Run won" : victory ? "Fight won!" : "Fight lost";
+        const char* message = boss && victory ? (game.currentAct < MAX_ACTS ? "Act cleared" : "Run won") : victory ? (elite ? "Elite defeated" : "Fight won!") : "Fight lost";
         DrawText(message, RESULT_TEXT_X, RESULT_TEXT_Y, 60, WHITE);
         drawButton(RESULT_BUTTON, "Continue", DARKGREEN);
     }
@@ -54,6 +58,7 @@ class BoardScene : public Scene {
     Game& game;
     Combat combat;
     bool bossFight;
+    bool eliteFight;
     bool finished = false;
     int dragged = 0;                   // piece id, 0 = nothin
     int pendingAttack = 0;
@@ -118,10 +123,10 @@ class BoardScene : public Scene {
         layoutHand();
         if (combat.won()) {
             finished = true;
-            scenes.push(std::make_unique<FightResultScene>(game, true, bossFight));
+            scenes.push(std::make_unique<FightResultScene>(game, true, bossFight, eliteFight));
         } else if (combat.turn >= CRIPPLING_DOOM_TURN) {
             finished = true;
-            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight));
+            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight, eliteFight));
         }
     }
     void resolveEnemyTurn(Scenes& scenes) {
@@ -130,7 +135,7 @@ class BoardScene : public Scene {
         combat.enemyTurn(game.hp, game.board, game.hand, game.rng, game.effectsEnabled);
         if (game.hp <= 0) {
             finished = true;
-            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight));
+            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight, eliteFight));
             return;
         }
         finishTurn(scenes);
@@ -149,7 +154,7 @@ class BoardScene : public Scene {
         pendingAttack = std::max(0, score.score - incoming);
         if (game.hp <= 0) {
             finished = true;
-            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight));
+            scenes.push(std::make_unique<FightResultScene>(game, false, bossFight, eliteFight));
         } else if (pendingAttack > 0) {
             int onlyLivingEnemy = -1;
             int livingEnemies = 0;
@@ -183,11 +188,12 @@ class BoardScene : public Scene {
             x += (p.width() + 1) * HAND_SQUARE;
         }
     }
-    void start(bool boss = false) {
+    void start(bool boss = false, bool elite = false) {
         game.startFight();
         bossFight = boss;
+        eliteFight = elite;
         combat.enemies.clear();
-        for (const std::string& id : game.chooseFight(bossFight))
+        for (const std::string& id : game.chooseFight(bossFight, eliteFight))
             combat.enemies.push_back(game.enemyData.makeEnemy(id, game.rng));
         combat.turn = 0;
         combat.notThatNextTurn = false;
@@ -198,7 +204,7 @@ class BoardScene : public Scene {
     }
 
 public:
-    BoardScene(Game& game, bool boss = false) : game(game), bossFight(boss) { start(boss); }
+    BoardScene(Game& game, bool boss = false, bool elite = false) : game(game), bossFight(boss), eliteFight(elite) { start(boss, elite); }
 
     void resume() override { if (!finished) layoutHand(); }
 

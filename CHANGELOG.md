@@ -23,3 +23,10 @@
 - Enemy moves now hold and execute multiple effects, including damage, healing, block, attack buffs, player draw/rotation pressure, tile debuffs, summons, and statuses.
 - Runs draw fights without replacement and refill a pool only after it empties. The first three normal fights use easy pools; later normal fights use hard pools.
 - Tests cover data load, every supported effect type, boss phase changes, and pool progression. Game, tests, and simulator compile; game launch succeeds.
+## M4 — Acts and elite nodes
+
+- Runs now advance through four maps. Board sizes grow from 4 to 7 after each boss, and each map uses that act's fight pools.
+- Map generation adds at least one elite node on floor 5 or later; elite nodes start elite fights and grant a relic token.
+- Tile upgrades keep their stored coordinates as the board grows.
+- The fourth boss ends the run; earlier bosses return the player to the next act map.
+- Tests check elite placement across 1,000 map seeds and act board growth. Game, tests, and simulator compile and launch checks pass.

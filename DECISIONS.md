@@ -6,3 +6,6 @@ Permanent tile upgrades are stored by grid coordinate. When a tile reward or lab
 ## M3
 
 Enemy data uses `act1` through `act4` pool keys. Every move is a named list of effects. Effect targets currently accept `self` or `all`; summoning points at a named enemy id and may override its HP and attack strength. Pools refill only after they run out, preserving no-repeat selection until then.
+## M4
+
+Elite wins currently grant the placeholder id `elite_memento`, tracked by the run as a relic token. M7 will replace this temporary reward with the data-driven relic collection and hooked effects.

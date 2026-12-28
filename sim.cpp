@@ -84,17 +84,20 @@ RunStats playRun(unsigned int seed) {
         }
         if (!node) break;
         current = node->id;
-        if (node->type == MapNodeType::Fight || node->type == MapNodeType::Boss) {
+        if (node->type == MapNodeType::Fight || node->type == MapNodeType::Elite || node->type == MapNodeType::Boss) {
             game.startFight();
             bool boss = node->type == MapNodeType::Boss;
-            std::vector<std::string> ids = game.chooseFight(boss);
+            bool elite = node->type == MapNodeType::Elite;
+            std::vector<std::string> ids = game.chooseFight(boss, elite);
             FightStats fight = playFight(game, boss, ids);
             ++stats.fights;
             stats.turns += fight.turns;
             stats.hpLost += fight.hpLost;
             if (!fight.won) return stats;
-            if (node->type != MapNodeType::Boss) game.money += 25;
-            else { stats.won = true; return stats; }
+            if (node->type == MapNodeType::Fight) game.money += 25;
+            else if (elite) game.relics.push_back(ELITE_RELIC_ID);
+            else if (game.currentAct == MAX_ACTS) { stats.won = true; return stats; }
+            else { game.advanceAct(); current = -1; }
         } else if (node->type == MapNodeType::Rest) {
             game.hp = std::min(HEAL_BASE_HP, game.hp + HEAL_BASE_HP * HEAL_PERCENT / 100);
         } else if (node->type == MapNodeType::Event) {

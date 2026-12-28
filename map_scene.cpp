@@ -32,6 +32,7 @@ static const char* mapNodeLabel(MapNodeType type) {
         case MapNodeType::Shop: return "S";
         case MapNodeType::Rest: return "R";
         case MapNodeType::Lab: return "L";
+        case MapNodeType::Elite: return "X";
         case MapNodeType::Boss: return "B";
     }
     return "?";
@@ -77,6 +78,9 @@ class MapScene : public Scene {
             case MapNodeType::Boss:
                 scenes.push(std::make_unique<BoardScene>(game, true));
                 break;
+            case MapNodeType::Elite:
+                scenes.push(std::make_unique<BoardScene>(game, false, true));
+                break;
             case MapNodeType::Lab:
                 scenes.push(std::make_unique<LabScene>(game));
                 break;
@@ -118,10 +122,11 @@ public:
 
     void draw() const override {
         DrawRectangle(0, 0, SIDE_PANEL_W, SCREEN_H, Fade(DARKGRAY, 0.6f));
-        DrawText("Run map", MAP_TITLE_X, MAP_TITLE_Y, MAP_TITLE_SIZE, WHITE);
+        DrawText(TextFormat("Act %d map", game.currentAct), MAP_TITLE_X, MAP_TITLE_Y, MAP_TITLE_SIZE, WHITE);
         DrawText(TextFormat("HP: %d", game.hp), MAP_HP_X, MAP_HP_Y, MAP_STATUS_FONT_SIZE, WHITE);
         DrawText(TextFormat("Money: $%d", game.money), MAP_HP_X, MAP_HP_Y + 42, MAP_STATUS_FONT_SIZE, GOLD);
-        DrawText("F Fight   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
+        DrawText(TextFormat("Relics: %d", static_cast<int>(game.relics.size())), MAP_HP_X, MAP_HP_Y + 84, MAP_STATUS_FONT_SIZE, YELLOW);
+        DrawText("F Fight   X Elite   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
 
         BeginScissorMode(SIDE_PANEL_W, static_cast<int>(MAP_VIEW_TOP),
                          SCREEN_W - SIDE_PANEL_W, static_cast<int>(MAP_VIEW_BOTTOM - MAP_VIEW_TOP));
@@ -144,7 +149,7 @@ public:
         for (const auto& node : game.map.nodes) {
             Vector2 position = mapNodePosition(node, scrollOffset);
             bool active = canVisit(node);
-            Color color = node.visited ? GOLD : active ? SKYBLUE : DARKGRAY;
+            Color color = node.visited ? GOLD : active ? (node.type == MapNodeType::Elite ? ORANGE : SKYBLUE) : DARKGRAY;
             DrawCircleV(position, MAP_NODE_RADIUS, color);
             DrawCircleLines(static_cast<int>(position.x), static_cast<int>(position.y), MAP_NODE_RADIUS, WHITE);
             const char* label = mapNodeLabel(node.type);

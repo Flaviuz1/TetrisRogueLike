@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <random>
 
+constexpr int MAX_ACTS = 4;
+constexpr const char* ELITE_RELIC_ID = "elite_memento";
+
 struct Game {
     static constexpr int DRAW_PER_TURN = 4;
     std::vector<Piece> drawPile;
@@ -21,6 +24,7 @@ struct Game {
     std::map<int, EnemyFightPools> remainingFights;
     int currentAct = 1;
     int normalFightsStarted = 0;
+    std::vector<std::string> relics;
     int hp = 1000;
     int money = 0;
     bool effectsEnabled = true;
@@ -42,6 +46,7 @@ struct Game {
         discard.clear();
         addons.clear();
         tileUpgrades.clear();
+        relics.clear();
         remainingFights = enemyData.fights;
         for (auto& [act, pools] : remainingFights) {
             (void)act;
@@ -62,6 +67,13 @@ struct Game {
         for (const auto& s : STARTING_ADDONS) addons.push_back(make(s));
         map.generate(rng);
         drawTurn();
+    }
+    void advanceAct() {
+        if (currentAct >= MAX_ACTS) return;
+        ++currentAct;
+        board.size = currentAct + 3;
+        board.clear();
+        map.generate(rng);
     }
     std::vector<std::string> chooseFight(bool boss = false, bool elite = false) {
         auto original = enemyData.fights.find(currentAct);
