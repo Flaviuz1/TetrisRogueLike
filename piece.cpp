@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <vector>
 
-enum class SquareMod { None, Strong, TeamPlayer, Couple, Charisma, BleedingEdge, SleepingPills, PackOf6 };
+enum class SquareMod { None, Strong, TeamPlayer, Couple, Charisma, BleedingEdge, SleepingPills, PackOf6, Phantom, Levitate };
 enum class PieceMod { None, MagicFamily, United, LazyGenius, Wordle, NoTax, Vodka, Bribe };
 
 constexpr float CELL_EFFECT_MARKER_RADIUS_SCALE = 0.12f;
@@ -27,6 +27,7 @@ struct Piece {
     std::vector<Cell> cells;
     PieceMod mod = PieceMod::None;     // upgrade on the whole piece
     bool cannotPlaceThisTurn = false;
+    int relicBonusChips = 0;
 
 
     Vector2 pos{0, 0};                 // where it is drawn now

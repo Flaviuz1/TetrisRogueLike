@@ -35,6 +35,8 @@ inline const char* cellEffectName(SquareMod effect) {
     case SquareMod::BleedingEdge: return "Bleeding Edge";
     case SquareMod::SleepingPills: return "Sleeping Pills";
     case SquareMod::PackOf6: return "Pack of 6";
+    case SquareMod::Phantom: return "Phantom";
+    case SquareMod::Levitate: return "Levitate";
     }
     return "?";
 }

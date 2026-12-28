@@ -97,6 +97,43 @@ int main() {
     scoreBoard.place(strong, {0, 0});
     require(calculateScore(scoreBoard).multiplier == 4, "two Couples add two multiplier");
 
+    Board sharedBoard;
+    sharedBoard.setTileEffect({0, 0}, TileEffect::Stack);
+    Piece stackA; stackA.id = 31; stackA.cells = {{0, 0}};
+    Piece stackB; stackB.id = 32; stackB.cells = {{0, 0}};
+    require(sharedBoard.canPlace(stackA, {0, 0}), "Stack tile accepts its first cell");
+    sharedBoard.place(stackA, {0, 0});
+    require(sharedBoard.canPlace(stackB, {0, 0}), "Stack tile accepts a second piece cell");
+    sharedBoard.place(stackB, {0, 0});
+    require(sharedBoard.grid[0][0].cellCount() == 2, "Stack keeps both piece cells");
+    require(calculateScore(sharedBoard).cells.size() == 2, "shared cells both score");
+    sharedBoard.remove(stackA.id);
+    require(sharedBoard.grid[0][0].cellCount() == 1 && sharedBoard.grid[0][0].pieceId == stackB.id,
+            "removing one shared piece preserves the other");
+    sharedBoard.clearPieces();
+    sharedBoard.setTileEffect({0, 0}, TileEffect::None);
+    Piece phantom; phantom.id = 33; phantom.cells = {{0, 0, SquareMod::Phantom}};
+    Piece guest; guest.id = 34; guest.cells = {{0, 0}};
+    sharedBoard.place(phantom, {0, 0});
+    require(sharedBoard.canPlace(guest, {0, 0}), "Phantom cell permits one guest cell");
+    sharedBoard.place(guest, {0, 0});
+    require(sharedBoard.grid[0][0].cellCount() == 2, "Phantom shared cells persist");
+    sharedBoard.setTileEffect({0, 0}, TileEffect::Stack);
+    Piece third; third.id = 35; third.cells = {{0, 0}};
+    require(sharedBoard.canPlace(third, {0, 0}), "Stack plus Phantom permits a third cell");
+    sharedBoard.place(third, {0, 0});
+    require(sharedBoard.grid[0][0].cellCount() == 3, "shared tile stores three cells");
+    Piece levitating; levitating.id = 36; levitating.cells = {{0, 0}, {1, 0, SquareMod::Levitate}};
+    require(sharedBoard.canPlace(levitating, {3, 1}), "Levitate may extend one cell beyond board edge");
+    sharedBoard.place(levitating, {3, 1});
+    ScoreResult levitateScore = calculateScore(sharedBoard);
+    require(levitateScore.cells.size() == 5 && sharedBoard.offboardCells.size() == 1,
+            "Levitate cell is stored and scored outside the board");
+    require(levitateScore.visitOrder.size() == 2, "offboard cell does not add a board tile to scan order");
+    require(!sharedBoard.canPlace(levitating, {3, 1}), "Levitate cells cannot overlap an occupied offboard coordinate");
+    Piece invalidLevitate; invalidLevitate.id = 37; invalidLevitate.cells = {{0, 0, SquareMod::Levitate}};
+    require(!sharedBoard.canPlace(invalidLevitate, {-1, 0}), "Levitate requires at least one inboard cell");
+
     std::mt19937 mapRng{0};
     for (int seed = 0; seed < 1000; ++seed) {
         mapRng.seed(static_cast<unsigned int>(seed));

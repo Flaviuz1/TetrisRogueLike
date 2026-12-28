@@ -18,8 +18,8 @@ constexpr int TILE_HARD_WORK_WEAK = 2;
 constexpr int CELL_BLEEDING_VULNERABLE_AMOUNT = 1;
 constexpr int DEBUG_MOVE_COUNT = 8;
 constexpr int DEBUG_PIECE_MOD_COUNT = 7;
-constexpr int DEBUG_CELL_MOD_COUNT = 7;
-constexpr int DEBUG_TILE_MOD_COUNT = 13;
+constexpr int DEBUG_CELL_MOD_COUNT = 9;
+constexpr int DEBUG_TILE_MOD_COUNT = 14;
 constexpr int DEBUG_HEAL_PERCENT = 25;
 constexpr int DEBUG_BLOCK_AMOUNT = 30;
 constexpr int DEBUG_SUMMON_HP = 100;
@@ -82,22 +82,15 @@ class BoardScene : public Scene {
         return alive[pick(game.rng)];
     }
     bool pieceIsMagicFamily(int id) const {
-        int cells = 0, effected = 0;
-        PieceMod mod = PieceMod::None;
-        for (int y = 0; y < game.board.size; ++y) for (int x = 0; x < game.board.size; ++x) {
-            const Slot& slot = game.board.grid[y][x];
-            if (slot.pieceId != id) continue;
-            ++cells;
-            if (slot.mod != SquareMod::None) ++effected;
-            mod = slot.pieceMod;
-        }
-        return cells > 0 && cells == effected && mod == PieceMod::MagicFamily;
+        const Piece* piece = game.find(id);
+        if (!piece || piece->mod != PieceMod::MagicFamily || piece->cells.empty()) return false;
+        return std::all_of(piece->cells.begin(), piece->cells.end(), [](const Cell& cell) { return cell.mod != SquareMod::None; });
     }
     int effectChance(int pieceId, int chance) const {
         if (pieceIsMagicFamily(pieceId)) chance *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
-        for (int y = 0; y < game.board.size; ++y) for (int x = 0; x < game.board.size; ++x)
-            if (game.board.grid[y][x].pieceId == pieceId && game.board.grid[y][x].pieceMod == PieceMod::LazyGenius)
-                return static_cast<int>(std::floor(chance * LAZY_GENIUS_NUMBER_MULTIPLIER + 0.5f));
+        const Piece* piece = game.find(pieceId);
+        if (piece && piece->mod == PieceMod::LazyGenius)
+            return static_cast<int>(std::floor(chance * LAZY_GENIUS_NUMBER_MULTIPLIER + 0.5f));
         return chance;
     }
     bool chance(int percent) {
@@ -344,6 +337,15 @@ public:
             if (p.id != dragged) p.draw();
         for (const auto& p : game.hand)                // held piece on top
             if (p.id == dragged) p.draw();
+        Vector2 boardOrigin = game.board.origin();
+        for (int y = 0; y < game.board.size; ++y) for (int x = 0; x < game.board.size; ++x) {
+            int count = game.board.grid[y][x].cellCount();
+            if (count < 2) continue;
+            int markerX = static_cast<int>(boardOrigin.x + x * BOARD_SQUARE + BOARD_SQUARE - 22);
+            int markerY = static_cast<int>(boardOrigin.y + y * BOARD_SQUARE + 22);
+            DrawCircle(markerX, markerY, 12, BLACK);
+            DrawText(TextFormat("%d", count), markerX - 6, markerY - 9, 18, WHITE);
+        }
         drawEffectTooltip();
     }
 };

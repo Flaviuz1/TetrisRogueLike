@@ -689,6 +689,27 @@
       "kind": "relic",
       "rarity": "uncommon",
       "price": 35
+    },
+    {
+      "id": "cell_Phantom",
+      "kind": "cell_effect",
+      "rarity": "uncommon",
+      "price": 35,
+      "effect": "Phantom"
+    },
+    {
+      "id": "cell_Levitate",
+      "kind": "cell_effect",
+      "rarity": "rare",
+      "price": 50,
+      "effect": "Levitate"
+    },
+    {
+      "id": "tile_Stack",
+      "kind": "tile_effect",
+      "rarity": "rare",
+      "price": 55,
+      "effect": "Stack"
     }
   ]
 }

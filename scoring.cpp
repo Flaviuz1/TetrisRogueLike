@@ -1,11 +1,13 @@
 #pragma once
-// Pure board scoring. Include from the game's single translation unit.
+// Pure scoring rules for in-board, shared, and Levitate cells.
 #include "board.cpp"
 #include "relic_data.cpp"
+#include <algorithm>
+#include <cmath>
+#include <map>
 #include <queue>
 #include <random>
 #include <unordered_map>
-#include <unordered_set>
 
 constexpr int CHIPS_PER_SQUARE = 2;
 constexpr int CHIPS_PER_STEP = 1;
@@ -35,6 +37,16 @@ constexpr int WORDLE_ROLL_MAX = 99;
 
 inline int roundPositive(float value) { return static_cast<int>(std::floor(value + 0.5f)); }
 
+struct ScoredCell {
+    GridPos at;
+    int pieceId = 0;
+    SquareMod mod = SquareMod::None;
+    PieceMod pieceMod = PieceMod::None;
+    int relicBonusChips = 0;
+    int depth = 0;
+    int chips = 0;
+    bool offboard = false;
+};
 struct ScoreResult {
     int chips = 0;
     int multiplier = 1;
@@ -44,163 +56,192 @@ struct ScoreResult {
     int fullRows = 0;
     int fullColumns = 0;
     std::vector<GridPos> visitOrder;
+    std::vector<ScoredCell> cells;
     std::array<std::array<int, MAX_BOARD>, MAX_BOARD> squareChips{};
 };
 
 inline bool pieceIsMagicFamily(const Board& board, int id) {
-    int cells = 0;
-    int effected = 0;
+    int cells = 0, effected = 0;
     PieceMod mod = PieceMod::None;
-    for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
-        const Slot& slot = board.grid[y][x];
-        if (slot.pieceId != id) continue;
+    for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x)
+        for (int i = 0; i < board.grid[y][x].cellCount(); ++i) {
+            CellOccupant cell = board.grid[y][x].occupant(i);
+            if (cell.pieceId != id) continue;
+            ++cells;
+            if (cell.mod != SquareMod::None) ++effected;
+            mod = cell.pieceMod;
+        }
+    for (const OffboardCell& cell : board.offboardCells) if (cell.cell.pieceId == id) {
         ++cells;
-        if (slot.mod != SquareMod::None) ++effected;
-        mod = slot.pieceMod;
+        if (cell.cell.mod != SquareMod::None) ++effected;
+        mod = cell.cell.pieceMod;
     }
     return cells > 0 && cells == effected && mod == PieceMod::MagicFamily;
 }
 
 inline bool isStraightHorizontalFive(const Board& board, int id) {
     int count = 0, minX = MAX_BOARD, maxX = -1, row = -1;
-    for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
-        if (board.grid[y][x].pieceId != id) continue;
+    auto check = [&](int x, int y, int pieceId) {
+        if (pieceId != id) return true;
         if (row < 0) row = y;
         if (row != y) return false;
-        minX = std::min(minX, x);
-        maxX = std::max(maxX, x);
-        ++count;
-    }
-    return count == 5 && maxX - minX + 1 == 5;
+        minX = std::min(minX, x); maxX = std::max(maxX, x); ++count;
+        return true;
+    };
+    for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x)
+        for (int i = 0; i < board.grid[y][x].cellCount(); ++i)
+            if (!check(x, y, board.grid[y][x].occupant(i).pieceId)) return false;
+    for (const OffboardCell& cell : board.offboardCells) if (!check(cell.x, cell.y, cell.cell.pieceId)) return false;
+    return count == WORDLE_CELLS && maxX - minX + 1 == WORDLE_CELLS;
 }
 
 inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullptr, bool effectsEnabled = true,
                                   const std::vector<std::string>* relics = nullptr, int fightTurn = 0,
                                   const RelicData* relicData = nullptr) {
     ScoreResult result;
-    auto hasRelic = [relics](const char* id) {
-        return relics && std::find(relics->begin(), relics->end(), id) != relics->end();
-    };
+    auto hasRelic = [relics](const char* id) { return relics && std::find(relics->begin(), relics->end(), id) != relics->end(); };
     auto relicValue = [relicData](const char* id, int fallback) {
         return relicData && relicData->relics.contains(id) ? relicData->get(id).value : fallback;
     };
-    std::array<std::array<bool, MAX_BOARD>, MAX_BOARD> visited{};
-    constexpr int dx[] = {1, -1, 0, 0};
-    constexpr int dy[] = {0, 0, 1, -1};
-
     for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
-        if (board.grid[y][x].pieceId == 0 || visited[y][x]) continue;
-        std::queue<GridPos> pending;
-        pending.push({x, y});
-        visited[y][x] = true;
+        const Slot& slot = board.grid[y][x];
+        for (int i = 0; i < slot.cellCount(); ++i) {
+            CellOccupant cell = slot.occupant(i);
+            result.cells.push_back({{x,y}, cell.pieceId, cell.mod, cell.pieceMod, cell.relicBonusChips, 0, 0, false});
+        }
+        if (slot.filled()) result.visitOrder.push_back({x,y});
+        if (slot.filled() && effectsEnabled && slot.tileEffect == TileEffect::HoldEm) result.holdUnplaced = true;
+        if (slot.filled() && effectsEnabled && slot.tileEffect == TileEffect::Thorns) result.thornsDamage += TILE_THORNS_DAMAGE;
+    }
+    for (const OffboardCell& cell : board.offboardCells)
+        result.cells.push_back({{cell.x,cell.y},cell.cell.pieceId,cell.cell.mod,cell.cell.pieceMod,cell.cell.relicBonusChips,0,0,true});
+
+    std::sort(result.visitOrder.begin(), result.visitOrder.end(), [](GridPos a, GridPos b) { return a.y == b.y ? a.x < b.x : a.y < b.y; });
+    std::map<std::pair<int,int>, int> coordinateIndex;
+    std::vector<GridPos> coordinates;
+    for (const ScoredCell& cell : result.cells) {
+        auto key = std::make_pair(cell.at.x, cell.at.y);
+        if (!coordinateIndex.contains(key)) { coordinateIndex[key] = static_cast<int>(coordinates.size()); coordinates.push_back(cell.at); }
+    }
+    std::sort(coordinates.begin(), coordinates.end(), [](GridPos a, GridPos b) { return a.y == b.y ? a.x < b.x : a.y < b.y; });
+    coordinateIndex.clear();
+    for (int i = 0; i < static_cast<int>(coordinates.size()); ++i) coordinateIndex[{coordinates[i].x, coordinates[i].y}] = i;
+    std::vector<int> depth(coordinates.size(), -1);
+    constexpr int dx[] = {1,-1,0,0};
+    constexpr int dy[] = {0,0,1,-1};
+    for (int start = 0; start < static_cast<int>(coordinates.size()); ++start) {
+        if (depth[start] >= 0) continue;
+        std::queue<int> pending;
+        pending.push(start); depth[start] = 0;
         while (!pending.empty()) {
-            GridPos at = pending.front(); pending.pop();
-            int distance = result.squareChips[at.y][at.x];
-            result.visitOrder.push_back(at);
+            int current = pending.front(); pending.pop();
+            GridPos at = coordinates[current];
             for (int direction = 0; direction < 4; ++direction) {
-                int nx = at.x + dx[direction], ny = at.y + dy[direction];
-                if (nx < 0 || nx >= board.size || ny < 0 || ny >= board.size || visited[ny][nx] || board.grid[ny][nx].pieceId == 0) continue;
-                visited[ny][nx] = true;
-                result.squareChips[ny][nx] = distance + 1;
-                pending.push({nx, ny});
+                auto found = coordinateIndex.find({at.x + dx[direction], at.y + dy[direction]});
+                if (found == coordinateIndex.end() || depth[found->second] >= 0) continue;
+                depth[found->second] = depth[current] + 1;
+                pending.push(found->second);
             }
         }
     }
-
-    std::unordered_map<int, int> pieceCellCount;
-    std::unordered_map<int, bool> pieceTileBuff;
-    for (const GridPos& at : result.visitOrder) {
-        const Slot& slot = board.grid[at.y][at.x];
-        ++pieceCellCount[slot.pieceId];
-        if (slot.tileEffect == TileEffect::Buff) pieceTileBuff[slot.pieceId] = true;
-        if (effectsEnabled && slot.tileEffect == TileEffect::HoldEm) result.holdUnplaced = true;
-        if (effectsEnabled && slot.tileEffect == TileEffect::Thorns) result.thornsDamage += TILE_THORNS_DAMAGE;
+    std::unordered_map<int,int> pieceCellCount;
+    std::unordered_map<int,bool> pieceTileBuff, pieceDebuff, pieceMassiveDebuff;
+    for (ScoredCell& cell : result.cells) {
+        cell.depth = depth[coordinateIndex[{cell.at.x,cell.at.y}]];
+        ++pieceCellCount[cell.pieceId];
+        if (!cell.offboard) {
+            const Slot& tile = board.grid[cell.at.y][cell.at.x];
+            if (tile.tileEffect == TileEffect::Buff) pieceTileBuff[cell.pieceId] = true;
+            if (tile.tileEffect == TileEffect::Debuff) pieceDebuff[cell.pieceId] = true;
+            if (tile.tileEffect == TileEffect::MassiveDebuff) pieceMassiveDebuff[cell.pieceId] = true;
+        }
     }
 
-    std::unordered_map<int, bool> pieceMassiveDebuff;
-    std::unordered_map<int, bool> pieceDebuff;
-    for (const GridPos& at : result.visitOrder) {
-        const Slot& slot = board.grid[at.y][at.x];
-        if (slot.tileEffect == TileEffect::MassiveDebuff) pieceMassiveDebuff[slot.pieceId] = true;
-        if (slot.tileEffect == TileEffect::Debuff) pieceDebuff[slot.pieceId] = true;
-    }
-
-    for (const GridPos& at : result.visitOrder) {
-        const Slot& slot = board.grid[at.y][at.x];
-        int chips = CHIPS_PER_SQUARE + CHIPS_PER_STEP * result.squareChips[at.y][at.x];
-        chips += slot.relicBonusChips;
-        int pieceCells = pieceCellCount[slot.pieceId];
+    for (ScoredCell& cell : result.cells) {
+        int chips = CHIPS_PER_SQUARE + CHIPS_PER_STEP * cell.depth + cell.relicBonusChips;
+        int pieceCells = pieceCellCount[cell.pieceId];
         if (hasRelic("blueprint") && pieceCells >= 4) chips += relicValue("blueprint", 4);
         if (hasRelic("small_piece_policy") && pieceCells <= 2) chips += relicValue("small_piece_policy", 5);
-        if (hasRelic("edge_runner") && (at.x == 0 || at.y == 0 || at.x == board.size - 1 || at.y == board.size - 1))
-            chips += relicValue("edge_runner", 3);
+        if (hasRelic("edge_runner") && !cell.offboard &&
+            (cell.at.x == 0 || cell.at.y == 0 || cell.at.x == board.size - 1 || cell.at.y == board.size - 1)) chips += relicValue("edge_runner", 3);
         if (hasRelic("wide_load")) {
             int minX = MAX_BOARD, maxX = -1;
-            for (const GridPos& pieceAt : result.visitOrder) if (board.grid[pieceAt.y][pieceAt.x].pieceId == slot.pieceId) {
-                minX = std::min(minX, pieceAt.x); maxX = std::max(maxX, pieceAt.x);
-            }
+            for (const ScoredCell& other : result.cells) if (other.pieceId == cell.pieceId) { minX = std::min(minX, other.at.x); maxX = std::max(maxX, other.at.x); }
             if (maxX - minX + 1 >= 3) chips += relicValue("wide_load", 2);
         }
-        if (effectsEnabled && slot.mod == SquareMod::Strong) {
+        if (effectsEnabled && cell.mod == SquareMod::Strong) {
             int multiplier = STRONG_CHIP_MULTIPLIER;
-            if (pieceIsMagicFamily(board, slot.pieceId)) multiplier *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
-            if (slot.pieceMod == PieceMod::LazyGenius) multiplier = roundPositive(multiplier * LAZY_GENIUS_NUMBER_MULTIPLIER);
+            if (pieceIsMagicFamily(board, cell.pieceId)) multiplier *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
+            if (cell.pieceMod == PieceMod::LazyGenius) multiplier = roundPositive(multiplier * LAZY_GENIUS_NUMBER_MULTIPLIER);
             chips *= multiplier;
         }
-        if (effectsEnabled && slot.mod == SquareMod::TeamPlayer) chips = 0;
+        if (effectsEnabled && cell.mod == SquareMod::TeamPlayer) chips = 0;
         if (effectsEnabled) {
-            for (int direction = 0; direction < 4; ++direction) {
-                int nx = at.x + dx[direction], ny = at.y + dy[direction];
-                if (nx < 0 || nx >= board.size || ny < 0 || ny >= board.size) continue;
-                const Slot& adjacent = board.grid[ny][nx];
-                if (adjacent.pieceId != slot.pieceId || adjacent.mod != SquareMod::TeamPlayer) continue;
-                int teamMultiplier = TEAM_PLAYER_CHIP_MULTIPLIER;
-                if (pieceIsMagicFamily(board, slot.pieceId)) teamMultiplier *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
-                if (slot.pieceMod == PieceMod::LazyGenius) teamMultiplier = roundPositive(teamMultiplier * LAZY_GENIUS_NUMBER_MULTIPLIER);
-                chips *= teamMultiplier;
+            for (const ScoredCell& neighbor : result.cells) {
+                if (neighbor.pieceId != cell.pieceId || neighbor.mod != SquareMod::TeamPlayer ||
+                    std::abs(neighbor.at.x-cell.at.x) + std::abs(neighbor.at.y-cell.at.y) != 1) continue;
+                int multiplier = TEAM_PLAYER_CHIP_MULTIPLIER;
+                if (pieceIsMagicFamily(board, cell.pieceId)) multiplier *= MAGIC_FAMILY_NUMBER_MULTIPLIER;
+                if (cell.pieceMod == PieceMod::LazyGenius) multiplier = roundPositive(multiplier * LAZY_GENIUS_NUMBER_MULTIPLIER);
+                chips *= multiplier;
                 break;
             }
         }
-        if (effectsEnabled && slot.pieceMod == PieceMod::United)
+        if (effectsEnabled && cell.pieceMod == PieceMod::United)
             chips = roundPositive(chips * (SCORE_PERCENT_BASE + UNITED_PERCENT) / static_cast<float>(SCORE_PERCENT_BASE));
-        if (effectsEnabled && rng && slot.pieceMod == PieceMod::Wordle && isStraightHorizontalFive(board, slot.pieceId)) {
+        if (effectsEnabled && rng && cell.pieceMod == PieceMod::Wordle && isStraightHorizontalFive(board, cell.pieceId)) {
             std::uniform_int_distribution<int> roll(0, WORDLE_ROLL_MAX);
             int outcome = roll(*rng);
             if (outcome >= WORDLE_NOTHING_PERCENT && outcome < WORDLE_NOTHING_PERCENT + WORDLE_CHIPS_PERCENT) chips += WORDLE_EXTRA_CHIPS;
             else if (outcome >= WORDLE_NOTHING_PERCENT + WORDLE_CHIPS_PERCENT) result.multiplier += WORDLE_EXTRA_MULT;
         }
-        if (effectsEnabled && !pieceMassiveDebuff[slot.pieceId]) {
-            if (pieceTileBuff[slot.pieceId]) chips *= TILE_BUFF_MULTIPLIER;
-            if (pieceDebuff[slot.pieceId]) chips = roundPositive(chips * TILE_DEBUFF_PERCENT / static_cast<float>(SCORE_PERCENT_BASE));
-        } else if (effectsEnabled && pieceMassiveDebuff[slot.pieceId]) chips = 0;
-        result.squareChips[at.y][at.x] = chips;
+        if (effectsEnabled && !pieceMassiveDebuff[cell.pieceId]) {
+            if (pieceTileBuff[cell.pieceId]) chips *= TILE_BUFF_MULTIPLIER;
+            if (pieceDebuff[cell.pieceId]) chips = roundPositive(chips * TILE_DEBUFF_PERCENT / static_cast<float>(SCORE_PERCENT_BASE));
+        } else if (effectsEnabled && pieceMassiveDebuff[cell.pieceId]) chips = 0;
+        if (effectsEnabled && cell.pieceMod == PieceMod::LazyGenius) chips = 0;
+        cell.chips = chips;
         result.chips += chips;
+        if (!cell.offboard) result.squareChips[cell.at.y][cell.at.x] += chips;
     }
 
-    if (hasRelic("corner_office")) {
-        int coveredCorners = 0;
-        for (const GridPos& at : result.visitOrder)
-            if ((at.x == 0 || at.x == board.size - 1) && (at.y == 0 || at.y == board.size - 1)) ++coveredCorners;
-        result.chips += coveredCorners * relicValue("corner_office", 3);
+    int coveredCorners = 0;
+    for (GridPos at : result.visitOrder) {
+        if ((at.x == 0 || at.x == board.size-1) && (at.y == 0 || at.y == board.size-1)) ++coveredCorners;
+        bool rowFull = true, columnFull = true;
+        for (int i = 0; i < board.size; ++i) {
+            if (!board.grid[at.y][i].filled()) rowFull = false;
+            if (!board.grid[i][at.x].filled()) columnFull = false;
+        }
+        if (effectsEnabled && board.grid[at.y][at.x].tileEffect == TileEffect::Excel) {
+            if (rowFull && columnFull) result.multiplier += TILE_EXCEL_DOUBLE_MULT;
+            else if (rowFull || columnFull) result.multiplier += TILE_EXCEL_SINGLE_MULT;
+        }
+        const Slot& slot = board.grid[at.y][at.x];
+        if (effectsEnabled && slot.tileEffect == TileEffect::BigBoy) {
+            std::unordered_map<int,bool> piecesOnTile;
+            for (int i = 0; i < slot.cellCount(); ++i) piecesOnTile[slot.occupant(i).pieceId] = true;
+            for (const auto& [id, unused] : piecesOnTile) {
+                (void)unused;
+                result.multiplier += pieceCellCount[id] / TILE_BIG_BOY_GROUP_SIZE * TILE_BIG_BOY_MULT_PER_GROUP;
+            }
+        }
     }
+    if (hasRelic("corner_office")) result.chips += coveredCorners * relicValue("corner_office", 3);
 
-    // Completing a line always adds multiplier, whether effect upgrades are enabled or not.
     for (int y = 0; y < board.size; ++y) {
         bool full = true;
-        for (int x = 0; x < board.size; ++x)
-            if (board.grid[y][x].pieceId == 0) { full = false; break; }
+        for (int x = 0; x < board.size; ++x) if (!board.grid[y][x].filled()) { full = false; break; }
         if (full) { ++result.multiplier; ++result.fullRows; }
     }
     for (int x = 0; x < board.size; ++x) {
         bool full = true;
-        for (int y = 0; y < board.size; ++y)
-            if (board.grid[y][x].pieceId == 0) { full = false; break; }
+        for (int y = 0; y < board.size; ++y) if (!board.grid[y][x].filled()) { full = false; break; }
         if (full) { ++result.multiplier; ++result.fullColumns; }
     }
     bool boardFull = board.size > 0;
-    for (int y = 0; y < board.size && boardFull; ++y)
-        for (int x = 0; x < board.size; ++x)
-            if (board.grid[y][x].pieceId == 0) { boardFull = false; break; }
+    for (int y = 0; y < board.size && boardFull; ++y) for (int x = 0; x < board.size; ++x)
+        if (!board.grid[y][x].filled()) { boardFull = false; break; }
     if (boardFull) result.multiplier += 3;
     if (boardFull && hasRelic("tight_fit")) result.multiplier += relicValue("tight_fit", 3);
     if (hasRelic("ruler")) result.chips += result.fullRows * relicValue("ruler", 10);
@@ -210,13 +251,12 @@ inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullpt
     int placedPieces = static_cast<int>(pieceCellCount.size());
     if (hasRelic("minimalist") && placedPieces <= 2) result.multiplier += relicValue("minimalist", 2);
     if (hasRelic("full_house") && placedPieces >= 4) result.multiplier += relicValue("full_house", 2);
-    if (hasRelic("single_square"))
-        for (const auto& [id, cells] : pieceCellCount) { (void)id; if (cells == 1) result.chips += relicValue("single_square", 8); }
+    if (hasRelic("single_square")) for (const auto& [id, count] : pieceCellCount) { (void)id; if (count == 1) result.chips += relicValue("single_square", 8); }
     if (hasRelic("open_book")) {
         bool emptyRow = false;
         for (int y = 0; y < board.size; ++y) {
             bool empty = true;
-            for (int x = 0; x < board.size; ++x) if (board.grid[y][x].pieceId != 0) empty = false;
+            for (int x = 0; x < board.size; ++x) if (board.grid[y][x].filled()) empty = false;
             emptyRow = emptyRow || empty;
         }
         if (emptyRow) result.multiplier += relicValue("open_book", 2);
@@ -224,46 +264,30 @@ inline ScoreResult calculateScore(const Board& board, std::mt19937* rng = nullpt
     if (hasRelic("symmetry")) {
         bool symmetric = true, occupied = false;
         for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
-            occupied = occupied || board.grid[y][x].pieceId != 0;
-            if ((board.grid[y][x].pieceId != 0) != (board.grid[y][board.size - 1 - x].pieceId != 0)) symmetric = false;
+            occupied = occupied || board.grid[y][x].filled();
+            if (board.grid[y][x].filled() != board.grid[y][board.size-1-x].filled()) symmetric = false;
         }
         if (occupied && symmetric) result.multiplier += relicValue("symmetry", 3);
     }
     if (effectsEnabled) {
-        for (const auto& [id, cells] : pieceCellCount) {
-            bool lazy = false;
-            for (const GridPos& at : result.visitOrder) if (board.grid[at.y][at.x].pieceId == id) {
-                lazy = board.grid[at.y][at.x].pieceMod == PieceMod::LazyGenius;
-                break;
-            }
-            (void)cells;
-            if (lazy) for (const GridPos& at : result.visitOrder)
-                if (board.grid[at.y][at.x].pieceId == id) result.chips -= result.squareChips[at.y][at.x];
+        int couples = 0;
+        std::unordered_map<int,int> pairs;
+        for (const ScoredCell& cell : result.cells) if (cell.mod == SquareMod::Couple) ++pairs[cell.pieceId];
+        for (const auto& [id, count] : pairs) { (void)id; couples += count / 2; }
+        if (couples > 0) result.multiplier += couples * (couples - COUPLE_MULTIPLIER_FORMULA_OFFSET);
+        for (GridPos at : result.visitOrder) {
+            const Slot& slot = board.grid[at.y][at.x];
+            if (slot.tileEffect != TileEffect::Claustrophobic || at.x == 0 || at.y == 0 || at.x == board.size-1 || at.y == board.size-1) continue;
+            bool surrounded = board.grid[at.y-1][at.x].filled() && board.grid[at.y+1][at.x].filled() &&
+                board.grid[at.y][at.x-1].filled() && board.grid[at.y][at.x+1].filled();
+            if (surrounded) result.multiplier += TILE_CLAUSTRO_FILLED_MULT;
         }
-        for (int y = 0; y < board.size; ++y) for (int x = 0; x < board.size; ++x) {
+        for (int y = 1; y < board.size-1; ++y) for (int x = 1; x < board.size-1; ++x) {
             const Slot& slot = board.grid[y][x];
-            if (slot.tileEffect == TileEffect::Excel && slot.pieceId != 0) {
-                bool rowFull = true, columnFull = true;
-                for (int i = 0; i < board.size; ++i) {
-                    if (board.grid[y][i].pieceId == 0) rowFull = false;
-                    if (board.grid[i][x].pieceId == 0) columnFull = false;
-                }
-                if (rowFull && columnFull) result.multiplier += TILE_EXCEL_DOUBLE_MULT;
-                else if (rowFull || columnFull) result.multiplier += TILE_EXCEL_SINGLE_MULT;
-            }
-            if (slot.tileEffect == TileEffect::BigBoy && slot.pieceId != 0)
-                result.multiplier += pieceCellCount[slot.pieceId] / TILE_BIG_BOY_GROUP_SIZE * TILE_BIG_BOY_MULT_PER_GROUP;
-            if (slot.tileEffect == TileEffect::Claustrophobic && x > 0 && y > 0 && x < board.size - 1 && y < board.size - 1) {
-                bool surrounded = board.grid[y - 1][x].pieceId && board.grid[y + 1][x].pieceId && board.grid[y][x - 1].pieceId && board.grid[y][x + 1].pieceId;
-                if (surrounded) result.multiplier += slot.pieceId ? TILE_CLAUSTRO_FILLED_MULT : TILE_CLAUSTRO_EMPTY_MULT;
-            }
+            if (slot.tileEffect != TileEffect::Claustrophobic) continue;
+            bool surrounded = board.grid[y-1][x].filled() && board.grid[y+1][x].filled() && board.grid[y][x-1].filled() && board.grid[y][x+1].filled();
+            if (surrounded && !slot.filled()) result.multiplier += TILE_CLAUSTRO_EMPTY_MULT;
         }
-        int coupleCount = 0;
-        std::unordered_map<int, int> couplesPerPiece;
-        for (const GridPos& at : result.visitOrder)
-            if (board.grid[at.y][at.x].mod == SquareMod::Couple) ++couplesPerPiece[board.grid[at.y][at.x].pieceId];
-        for (const auto& [id, count] : couplesPerPiece) { (void)id; coupleCount += count / 2; }
-        if (coupleCount > 0) result.multiplier += coupleCount * (coupleCount - COUPLE_MULTIPLIER_FORMULA_OFFSET);
     }
     result.score = result.chips * result.multiplier;
     return result;

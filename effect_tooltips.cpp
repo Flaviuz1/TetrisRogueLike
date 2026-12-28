@@ -7,6 +7,7 @@ std::string BoardScene::tileDescription(TileEffect effect) const {
         case TileEffect::Excel: return "Tile - Excel: adds +1 mult for one full line through this tile, or +3 if its row and column are both full.";
         case TileEffect::HoldEm: return "Tile - Hold'em: if covered while at least two pieces are unplaced, keep the unplaced pieces and draw the normal amount.";
         case TileEffect::BigBoy: return "Tile - Big Boy: adds +1 mult for every four cells in the covering piece.";
+        case TileEffect::Stack: return "Tile - Stack: holds cells from two different pieces; with Phantom it can hold three.";
         case TileEffect::Mad: return "Tile - Mad: gives 3 Vulnerable to a random living enemy when covered.";
         case TileEffect::Bath: return "Tile - Bath: gives 1 Sponge to all enemies when covered.";
         case TileEffect::HardWork: return "Tile - Hard Work: gives 2 Weak to a random living enemy when covered.";
@@ -41,6 +42,8 @@ std::string BoardScene::cellDescription(SquareMod effect) const {
         case SquareMod::BleedingEdge: return "Cell - Bleeding Edge: gives 1 Vulnerable to every living enemy when scored.";
         case SquareMod::SleepingPills: return "Cell - Sleeping Pills: 50% chance to Sleep a random living enemy when scored.";
         case SquareMod::PackOf6: return "Cell - Pack of 6: cleanses all enemy buffs when scored.";
+        case SquareMod::Phantom: return "Cell - Phantom: this tile can hold one cell from another piece.";
+        case SquareMod::Levitate: return "Cell - Levitate: this cell may sit one tile outside the board and still scores.";
         }
         return {};
     }

@@ -18,3 +18,7 @@ A shop samples only items the player can currently afford; after any purchase, n
 ## M7
 
 Relic IDs are unique per run; duplicate grants are ignored. Relic values and descriptions come from `data/relics.json`, while shop prices are mirrored in `data/items.json` and checked at startup. Elite/boss relic rewards sample uniformly from unowned relics. The final boss relic is granted before the current run-reset flow; M9's run summary will preserve the completed run view.
+
+## M8
+
+Stack and Phantom each add one slot of capacity; together they permit three cells. Levitate is limited to one coordinate beyond any board edge, requires at least one inboard cell, and cannot overlap another offboard cell. An offboard cell contributes normal cell scoring and connectivity depth, but not board occupancy, row, column, corner, or full-board checks.

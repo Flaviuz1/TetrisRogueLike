@@ -20,7 +20,8 @@ inline SquareMod cellEffectFromName(const std::string& value) {
     static const std::map<std::string, SquareMod> effects = {
         {"Strong", SquareMod::Strong}, {"TeamPlayer", SquareMod::TeamPlayer}, {"Couple", SquareMod::Couple},
         {"Charisma", SquareMod::Charisma}, {"BleedingEdge", SquareMod::BleedingEdge},
-        {"SleepingPills", SquareMod::SleepingPills}, {"PackOf6", SquareMod::PackOf6}
+        {"SleepingPills", SquareMod::SleepingPills}, {"PackOf6", SquareMod::PackOf6},
+        {"Phantom", SquareMod::Phantom}, {"Levitate", SquareMod::Levitate}
     };
     auto found = effects.find(value);
     if (found == effects.end()) throw std::runtime_error("Unknown cell effect in items data: " + value);
@@ -39,6 +40,7 @@ inline TileEffect tileEffectFromName(const std::string& value) {
     static const std::map<std::string, TileEffect> effects = {
         {"Buff", TileEffect::Buff}, {"Claustrophobic", TileEffect::Claustrophobic}, {"Excel", TileEffect::Excel},
         {"HoldEm", TileEffect::HoldEm}, {"BigBoy", TileEffect::BigBoy}, {"Mad", TileEffect::Mad},
+        {"Stack", TileEffect::Stack},
         {"Bath", TileEffect::Bath}, {"HardWork", TileEffect::HardWork}, {"Block", TileEffect::Block},
         {"Debuff", TileEffect::Debuff}, {"MassiveDebuff", TileEffect::MassiveDebuff}, {"Cancel", TileEffect::Cancel},
         {"Thorns", TileEffect::Thorns}

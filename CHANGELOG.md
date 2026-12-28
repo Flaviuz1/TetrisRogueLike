@@ -53,3 +53,11 @@
 - Elite and boss victories grant a random unowned relic.
 - Tests verify relic metadata, scoring effects, Spare Hand, and Second Wind. Game, tests, and simulator compile and launch checks pass.
 - Follow-up: relic viewer is also available on the map, and event damage now routes through relic-aware damage handling.
+
+## M8 — Stack, Phantom and Levitate
+
+- Board tiles now hold up to three distinct piece cells through Stack and Phantom capacity rules; every occupant retains its own cell and piece effects.
+- Levitate allows a piece to extend one cell beyond an edge when at least one piece cell remains on the board. The outside cell is stored and scored but excluded from board rows, columns, and fullness.
+- Shared occupants can be removed independently, and shared tiles display their cell count. Rotation and flipping preserve per-cell effects.
+- Added tests for Stack, Phantom, three-cell capacity, independent removal, offboard scoring, and Levitate placement limits.
+- Game, tests, and simulator compile; test suite passes and game launch check succeeds.
