@@ -29,7 +29,8 @@ class EventScene : public Scene {
                 if (result <= 0) { hpDelta += outcome.hpDelta; moneyDelta += outcome.moneyDelta; break; }
             }
         }
-        game.hp += hpDelta;
+        if (hpDelta < 0) game.damagePlayer(-hpDelta);
+        else game.hp += hpDelta;
         game.money = std::max(0, game.money + moneyDelta);
         if (!choice.itemId.empty()) game.grantItem(game.itemData.get(choice.itemId));
         if (game.hp <= 0) {

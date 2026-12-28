@@ -52,3 +52,4 @@
 - Added the relic collection viewer (G) and relic counts on map/board; shops display relic names and icon letters.
 - Elite and boss victories grant a random unowned relic.
 - Tests verify relic metadata, scoring effects, Spare Hand, and Second Wind. Game, tests, and simulator compile and launch checks pass.
+- Follow-up: relic viewer is also available on the map, and event damage now routes through relic-aware damage handling.
