@@ -69,3 +69,9 @@
 - End-turn scoring now counts cell chips in scan order; click or Enter skips the animation.
 - Continue saves and restores the map node entry, deck, map, fight pools, upgrades, relics, resources, ascension, and exact RNG state.
 - Added ascensions 1–8 with one added rule per level. Tests cover save round-trip and exact RNG restore. Game compiles and launches; tests pass.
+
+## M10 — Balance
+
+- Tuned enemy data and early hard fight pools using the simulator; no simulator or combat code was changed.
+- Final 100-seed run: 22% full-run wins and 5.42 turns per fight. Act 1 normal pools average about 3 turns with 100% wins in 100-sample checks; act 1 bosses win at 61%.
+- Added BALANCE.md with before/after results, item assessment, changes, and simulator limits.

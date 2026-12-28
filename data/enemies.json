@@ -1,7 +1,7 @@
 {
   "enemies": {
     "a1_normal_1": {
-      "hp": 700,
+      "hp": 191,
       "start": [
         0,
         1
@@ -12,7 +12,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 29,
               "target": "self"
             }
           ]
@@ -22,7 +22,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 140,
+              "amount": 34,
               "target": "self"
             },
             {
@@ -37,7 +37,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 90,
+              "amount": 22,
               "target": "self"
             },
             {
@@ -60,7 +60,7 @@
       ]
     },
     "a1_normal_2": {
-      "hp": 600,
+      "hp": 163,
       "start": [
         0,
         1
@@ -71,7 +71,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 15,
+              "amount": 6,
               "target": "all"
             }
           ]
@@ -81,12 +81,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 80,
+              "amount": 19,
               "target": "self"
             },
             {
               "type": "heal",
-              "amount": 20,
+              "amount": 8,
               "target": "all"
             }
           ]
@@ -104,7 +104,7 @@
       ]
     },
     "a1_normal_3": {
-      "hp": 750,
+      "hp": 204,
       "start": [
         0,
         1
@@ -125,12 +125,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 31,
               "target": "self"
             },
             {
               "type": "block",
-              "amount": 120,
+              "amount": 48,
               "target": "self"
             }
           ]
@@ -148,7 +148,7 @@
       ]
     },
     "a1_normal_4": {
-      "hp": 680,
+      "hp": 185,
       "start": [
         0,
         1
@@ -169,7 +169,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 29,
               "target": "self"
             },
             {
@@ -192,7 +192,7 @@
       ]
     },
     "a1_normal_5": {
-      "hp": 800,
+      "hp": 217,
       "start": [
         0,
         1
@@ -213,12 +213,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 150,
+              "amount": 36,
               "target": "self"
             },
             {
               "type": "attack",
-              "amount": 105,
+              "amount": 25,
               "target": "self"
             }
           ]
@@ -236,7 +236,7 @@
       ]
     },
     "a1_normal_6": {
-      "hp": 650,
+      "hp": 176,
       "start": [
         0,
         1
@@ -257,7 +257,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 31,
               "target": "self"
             },
             {
@@ -285,7 +285,7 @@
       ]
     },
     "a1_elite_1": {
-      "hp": 1680,
+      "hp": 403,
       "start": [
         0
       ],
@@ -295,7 +295,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 72,
               "target": "all"
             },
             {
@@ -310,7 +310,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 230,
+              "amount": 55,
               "target": "self"
             },
             {
@@ -328,15 +328,15 @@
               "amount": 1,
               "target": "self",
               "name": "a1_normal_1",
-              "hp": 580,
-              "damage": 105
+              "hp": 174,
+              "damage": 42
             }
           ]
         }
       ]
     },
     "a1_elite_2": {
-      "hp": 1680,
+      "hp": 403,
       "start": [
         0
       ],
@@ -346,7 +346,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 72,
               "target": "all"
             },
             {
@@ -361,7 +361,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 230,
+              "amount": 55,
               "target": "self"
             },
             {
@@ -379,15 +379,15 @@
               "amount": 1,
               "target": "self",
               "name": "a1_normal_1",
-              "hp": 580,
-              "damage": 105
+              "hp": 174,
+              "damage": 42
             }
           ]
         }
       ]
     },
     "a1_boss_1": {
-      "hp": 4700,
+      "hp": 973,
       "boss": true,
       "start": [
         0
@@ -403,7 +403,7 @@
             },
             {
               "type": "buff",
-              "amount": 40,
+              "amount": 20,
               "target": "self"
             }
           ]
@@ -413,7 +413,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 340,
+              "amount": 422,
               "target": "self"
             },
             {
@@ -428,7 +428,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 88,
               "target": "all"
             },
             {
@@ -445,7 +445,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 505,
+              "amount": 545,
               "target": "self"
             },
             {
@@ -460,7 +460,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 3,
               "target": "self"
             },
             {
@@ -480,7 +480,7 @@
             },
             {
               "type": "attack",
-              "amount": 270,
+              "amount": 292,
               "target": "self"
             }
           ]
@@ -488,7 +488,7 @@
       ]
     },
     "a1_boss_2": {
-      "hp": 4700,
+      "hp": 973,
       "boss": true,
       "start": [
         0
@@ -504,7 +504,7 @@
             },
             {
               "type": "buff",
-              "amount": 40,
+              "amount": 20,
               "target": "self"
             }
           ]
@@ -514,7 +514,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 340,
+              "amount": 422,
               "target": "self"
             },
             {
@@ -529,7 +529,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 88,
               "target": "all"
             },
             {
@@ -546,7 +546,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 505,
+              "amount": 545,
               "target": "self"
             },
             {
@@ -561,7 +561,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 3,
               "target": "self"
             },
             {
@@ -581,7 +581,7 @@
             },
             {
               "type": "attack",
-              "amount": 270,
+              "amount": 292,
               "target": "self"
             }
           ]
@@ -589,7 +589,7 @@
       ]
     },
     "a2_normal_1": {
-      "hp": 800,
+      "hp": 272,
       "start": [
         0,
         1
@@ -600,7 +600,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 40,
               "target": "self"
             }
           ]
@@ -610,7 +610,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 140,
+              "amount": 46,
               "target": "self"
             },
             {
@@ -625,7 +625,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 100,
+              "amount": 33,
               "target": "self"
             },
             {
@@ -648,7 +648,7 @@
       ]
     },
     "a2_normal_2": {
-      "hp": 700,
+      "hp": 238,
       "start": [
         0,
         1
@@ -659,7 +659,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 15,
+              "amount": 8,
               "target": "all"
             }
           ]
@@ -669,12 +669,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 80,
+              "amount": 26,
               "target": "self"
             },
             {
               "type": "heal",
-              "amount": 20,
+              "amount": 11,
               "target": "all"
             }
           ]
@@ -692,7 +692,7 @@
       ]
     },
     "a2_normal_3": {
-      "hp": 850,
+      "hp": 289,
       "start": [
         0,
         1
@@ -713,12 +713,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 43,
               "target": "self"
             },
             {
               "type": "block",
-              "amount": 120,
+              "amount": 66,
               "target": "self"
             }
           ]
@@ -736,7 +736,7 @@
       ]
     },
     "a2_normal_4": {
-      "hp": 780,
+      "hp": 265,
       "start": [
         0,
         1
@@ -757,7 +757,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 40,
               "target": "self"
             },
             {
@@ -780,7 +780,7 @@
       ]
     },
     "a2_normal_5": {
-      "hp": 900,
+      "hp": 306,
       "start": [
         0,
         1
@@ -801,12 +801,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 150,
+              "amount": 49,
               "target": "self"
             },
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 40,
               "target": "self"
             }
           ]
@@ -824,7 +824,7 @@
       ]
     },
     "a2_normal_6": {
-      "hp": 750,
+      "hp": 255,
       "start": [
         0,
         1
@@ -845,7 +845,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 43,
               "target": "self"
             },
             {
@@ -873,7 +873,7 @@
       ]
     },
     "a2_elite_1": {
-      "hp": 1860,
+      "hp": 521,
       "start": [
         0
       ],
@@ -883,7 +883,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 99,
               "target": "all"
             },
             {
@@ -898,7 +898,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 250,
+              "amount": 83,
               "target": "self"
             },
             {
@@ -916,15 +916,15 @@
               "amount": 1,
               "target": "self",
               "name": "a2_normal_1",
-              "hp": 660,
-              "damage": 120
+              "hp": 224,
+              "damage": 66
             }
           ]
         }
       ]
     },
     "a2_elite_2": {
-      "hp": 1860,
+      "hp": 521,
       "start": [
         0
       ],
@@ -934,7 +934,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 99,
               "target": "all"
             },
             {
@@ -949,7 +949,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 250,
+              "amount": 83,
               "target": "self"
             },
             {
@@ -967,15 +967,15 @@
               "amount": 1,
               "target": "self",
               "name": "a2_normal_1",
-              "hp": 660,
-              "damage": 120
+              "hp": 224,
+              "damage": 66
             }
           ]
         }
       ]
     },
     "a2_boss_1": {
-      "hp": 5200,
+      "hp": 1144,
       "boss": true,
       "start": [
         0
@@ -991,7 +991,7 @@
             },
             {
               "type": "buff",
-              "amount": 45,
+              "amount": 22,
               "target": "self"
             }
           ]
@@ -1001,7 +1001,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 380,
+              "amount": 125,
               "target": "self"
             },
             {
@@ -1016,7 +1016,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 121,
               "target": "all"
             },
             {
@@ -1033,7 +1033,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 550,
+              "amount": 181,
               "target": "self"
             },
             {
@@ -1048,7 +1048,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 4,
               "target": "self"
             },
             {
@@ -1068,7 +1068,7 @@
             },
             {
               "type": "attack",
-              "amount": 300,
+              "amount": 99,
               "target": "self"
             }
           ]
@@ -1076,7 +1076,7 @@
       ]
     },
     "a2_boss_2": {
-      "hp": 5200,
+      "hp": 1144,
       "boss": true,
       "start": [
         0
@@ -1092,7 +1092,7 @@
             },
             {
               "type": "buff",
-              "amount": 45,
+              "amount": 22,
               "target": "self"
             }
           ]
@@ -1102,7 +1102,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 380,
+              "amount": 125,
               "target": "self"
             },
             {
@@ -1117,7 +1117,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 121,
               "target": "all"
             },
             {
@@ -1134,7 +1134,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 550,
+              "amount": 181,
               "target": "self"
             },
             {
@@ -1149,7 +1149,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 4,
               "target": "self"
             },
             {
@@ -1169,7 +1169,7 @@
             },
             {
               "type": "attack",
-              "amount": 300,
+              "amount": 99,
               "target": "self"
             }
           ]
@@ -1177,7 +1177,7 @@
       ]
     },
     "a3_normal_1": {
-      "hp": 900,
+      "hp": 252,
       "start": [
         0,
         1
@@ -1188,7 +1188,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 40,
               "target": "self"
             }
           ]
@@ -1198,7 +1198,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 140,
+              "amount": 46,
               "target": "self"
             },
             {
@@ -1213,7 +1213,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 110,
+              "amount": 36,
               "target": "self"
             },
             {
@@ -1236,7 +1236,7 @@
       ]
     },
     "a3_normal_2": {
-      "hp": 800,
+      "hp": 224,
       "start": [
         0,
         1
@@ -1247,7 +1247,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 15,
+              "amount": 10,
               "target": "all"
             }
           ]
@@ -1257,12 +1257,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 80,
+              "amount": 26,
               "target": "self"
             },
             {
               "type": "heal",
-              "amount": 20,
+              "amount": 14,
               "target": "all"
             }
           ]
@@ -1280,7 +1280,7 @@
       ]
     },
     "a3_normal_3": {
-      "hp": 950,
+      "hp": 266,
       "start": [
         0,
         1
@@ -1301,12 +1301,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 43,
               "target": "self"
             },
             {
               "type": "block",
-              "amount": 120,
+              "amount": 84,
               "target": "self"
             }
           ]
@@ -1324,7 +1324,7 @@
       ]
     },
     "a3_normal_4": {
-      "hp": 880,
+      "hp": 246,
       "start": [
         0,
         1
@@ -1345,7 +1345,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 40,
               "target": "self"
             },
             {
@@ -1368,7 +1368,7 @@
       ]
     },
     "a3_normal_5": {
-      "hp": 1000,
+      "hp": 280,
       "start": [
         0,
         1
@@ -1389,12 +1389,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 150,
+              "amount": 49,
               "target": "self"
             },
             {
               "type": "attack",
-              "amount": 135,
+              "amount": 44,
               "target": "self"
             }
           ]
@@ -1412,7 +1412,7 @@
       ]
     },
     "a3_normal_6": {
-      "hp": 850,
+      "hp": 238,
       "start": [
         0,
         1
@@ -1433,7 +1433,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 43,
               "target": "self"
             },
             {
@@ -1461,7 +1461,7 @@
       ]
     },
     "a3_elite_1": {
-      "hp": 2040,
+      "hp": 694,
       "start": [
         0
       ],
@@ -1471,7 +1471,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 126,
               "target": "all"
             },
             {
@@ -1486,7 +1486,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 270,
+              "amount": 113,
               "target": "self"
             },
             {
@@ -1504,15 +1504,15 @@
               "amount": 1,
               "target": "self",
               "name": "a3_normal_1",
-              "hp": 740,
-              "damage": 135
+              "hp": 296,
+              "damage": 94
             }
           ]
         }
       ]
     },
     "a3_elite_2": {
-      "hp": 2040,
+      "hp": 694,
       "start": [
         0
       ],
@@ -1522,7 +1522,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 126,
               "target": "all"
             },
             {
@@ -1537,7 +1537,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 270,
+              "amount": 113,
               "target": "self"
             },
             {
@@ -1555,15 +1555,15 @@
               "amount": 1,
               "target": "self",
               "name": "a3_normal_1",
-              "hp": 740,
-              "damage": 135
+              "hp": 296,
+              "damage": 94
             }
           ]
         }
       ]
     },
     "a3_boss_1": {
-      "hp": 5700,
+      "hp": 1005,
       "boss": true,
       "start": [
         0
@@ -1579,7 +1579,7 @@
             },
             {
               "type": "buff",
-              "amount": 50,
+              "amount": 25,
               "target": "self"
             }
           ]
@@ -1589,7 +1589,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 420,
+              "amount": 86,
               "target": "self"
             },
             {
@@ -1604,7 +1604,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 100,
               "target": "all"
             },
             {
@@ -1621,7 +1621,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 595,
+              "amount": 122,
               "target": "self"
             },
             {
@@ -1636,7 +1636,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 6,
               "target": "self"
             },
             {
@@ -1656,7 +1656,7 @@
             },
             {
               "type": "attack",
-              "amount": 330,
+              "amount": 67,
               "target": "self"
             }
           ]
@@ -1664,7 +1664,7 @@
       ]
     },
     "a3_boss_2": {
-      "hp": 5700,
+      "hp": 1005,
       "boss": true,
       "start": [
         0
@@ -1680,7 +1680,7 @@
             },
             {
               "type": "buff",
-              "amount": 50,
+              "amount": 25,
               "target": "self"
             }
           ]
@@ -1690,7 +1690,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 420,
+              "amount": 86,
               "target": "self"
             },
             {
@@ -1705,7 +1705,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 100,
               "target": "all"
             },
             {
@@ -1722,7 +1722,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 595,
+              "amount": 122,
               "target": "self"
             },
             {
@@ -1737,7 +1737,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 6,
               "target": "self"
             },
             {
@@ -1757,7 +1757,7 @@
             },
             {
               "type": "attack",
-              "amount": 330,
+              "amount": 67,
               "target": "self"
             }
           ]
@@ -1765,7 +1765,7 @@
       ]
     },
     "a4_normal_1": {
-      "hp": 1000,
+      "hp": 194,
       "start": [
         0,
         1
@@ -1776,7 +1776,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 30,
               "target": "self"
             }
           ]
@@ -1786,7 +1786,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 140,
+              "amount": 35,
               "target": "self"
             },
             {
@@ -1801,7 +1801,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 30,
               "target": "self"
             },
             {
@@ -1824,7 +1824,7 @@
       ]
     },
     "a4_normal_2": {
-      "hp": 900,
+      "hp": 175,
       "start": [
         0,
         1
@@ -1835,7 +1835,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 15,
+              "amount": 13,
               "target": "all"
             }
           ]
@@ -1845,12 +1845,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 80,
+              "amount": 20,
               "target": "self"
             },
             {
               "type": "heal",
-              "amount": 20,
+              "amount": 17,
               "target": "all"
             }
           ]
@@ -1868,7 +1868,7 @@
       ]
     },
     "a4_normal_3": {
-      "hp": 1050,
+      "hp": 204,
       "start": [
         0,
         1
@@ -1889,12 +1889,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 32,
               "target": "self"
             },
             {
               "type": "block",
-              "amount": 120,
+              "amount": 102,
               "target": "self"
             }
           ]
@@ -1912,7 +1912,7 @@
       ]
     },
     "a4_normal_4": {
-      "hp": 980,
+      "hp": 190,
       "start": [
         0,
         1
@@ -1933,7 +1933,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 120,
+              "amount": 30,
               "target": "self"
             },
             {
@@ -1956,7 +1956,7 @@
       ]
     },
     "a4_normal_5": {
-      "hp": 1100,
+      "hp": 214,
       "start": [
         0,
         1
@@ -1977,12 +1977,12 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 150,
+              "amount": 38,
               "target": "self"
             },
             {
               "type": "attack",
-              "amount": 150,
+              "amount": 38,
               "target": "self"
             }
           ]
@@ -2000,7 +2000,7 @@
       ]
     },
     "a4_normal_6": {
-      "hp": 950,
+      "hp": 185,
       "start": [
         0,
         1
@@ -2021,7 +2021,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 130,
+              "amount": 32,
               "target": "self"
             },
             {
@@ -2049,7 +2049,7 @@
       ]
     },
     "a4_elite_1": {
-      "hp": 2220,
+      "hp": 666,
       "start": [
         0
       ],
@@ -2059,7 +2059,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 153,
               "target": "all"
             },
             {
@@ -2074,7 +2074,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 290,
+              "amount": 118,
               "target": "self"
             },
             {
@@ -2092,15 +2092,15 @@
               "amount": 1,
               "target": "self",
               "name": "a4_normal_1",
-              "hp": 820,
-              "damage": 150
+              "hp": 377,
+              "damage": 128
             }
           ]
         }
       ]
     },
     "a4_elite_2": {
-      "hp": 2220,
+      "hp": 666,
       "start": [
         0
       ],
@@ -2110,7 +2110,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 180,
+              "amount": 153,
               "target": "all"
             },
             {
@@ -2125,7 +2125,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 290,
+              "amount": 118,
               "target": "self"
             },
             {
@@ -2143,15 +2143,15 @@
               "amount": 1,
               "target": "self",
               "name": "a4_normal_1",
-              "hp": 820,
-              "damage": 150
+              "hp": 377,
+              "damage": 128
             }
           ]
         }
       ]
     },
     "a4_boss_1": {
-      "hp": 6200,
+      "hp": 487,
       "boss": true,
       "start": [
         0
@@ -2167,7 +2167,7 @@
             },
             {
               "type": "buff",
-              "amount": 55,
+              "amount": 28,
               "target": "self"
             }
           ]
@@ -2177,7 +2177,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 460,
+              "amount": 59,
               "target": "self"
             },
             {
@@ -2192,7 +2192,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 122,
               "target": "all"
             },
             {
@@ -2209,7 +2209,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 640,
+              "amount": 82,
               "target": "self"
             },
             {
@@ -2224,7 +2224,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 7,
               "target": "self"
             },
             {
@@ -2244,7 +2244,7 @@
             },
             {
               "type": "attack",
-              "amount": 360,
+              "amount": 46,
               "target": "self"
             }
           ]
@@ -2252,7 +2252,7 @@
       ]
     },
     "a4_boss_2": {
-      "hp": 6200,
+      "hp": 487,
       "boss": true,
       "start": [
         0
@@ -2268,7 +2268,7 @@
             },
             {
               "type": "buff",
-              "amount": 55,
+              "amount": 28,
               "target": "self"
             }
           ]
@@ -2278,7 +2278,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 460,
+              "amount": 59,
               "target": "self"
             },
             {
@@ -2293,7 +2293,7 @@
           "effects": [
             {
               "type": "block",
-              "amount": 220,
+              "amount": 122,
               "target": "all"
             },
             {
@@ -2310,7 +2310,7 @@
           "effects": [
             {
               "type": "attack",
-              "amount": 640,
+              "amount": 82,
               "target": "self"
             },
             {
@@ -2325,7 +2325,7 @@
           "effects": [
             {
               "type": "heal",
-              "amount": 8,
+              "amount": 7,
               "target": "self"
             },
             {
@@ -2345,7 +2345,7 @@
             },
             {
               "type": "attack",
-              "amount": 360,
+              "amount": 46,
               "target": "self"
             }
           ]
@@ -2380,43 +2380,35 @@
       "hard": [
         [
           "a1_normal_1",
+          "a1_normal_2"
+        ],
+        [
           "a1_normal_2",
           "a1_normal_3"
         ],
         [
-          "a1_normal_2",
           "a1_normal_3",
           "a1_normal_4"
         ],
         [
-          "a1_normal_3",
           "a1_normal_4",
           "a1_normal_5"
         ],
         [
-          "a1_normal_4",
           "a1_normal_5",
           "a1_normal_6"
         ],
         [
-          "a1_normal_5",
           "a1_normal_6",
           "a1_normal_1"
         ],
         [
-          "a1_normal_6",
           "a1_normal_1",
-          "a1_normal_2"
-        ],
-        [
-          "a1_normal_1",
-          "a1_normal_3",
-          "a1_normal_5"
+          "a1_normal_3"
         ],
         [
           "a1_normal_2",
-          "a1_normal_4",
-          "a1_normal_6"
+          "a1_normal_4"
         ]
       ],
       "elite": [
