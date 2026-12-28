@@ -14,7 +14,7 @@ struct Game {
     std::vector<Piece> addons;
     Board board;
     RunMap map;
-    int hp = 5000;
+    int hp = 1000;
     int nextId = 1;                    // 0 means "empty" on the board
     unsigned int seed = std::random_device{}();
     std::mt19937 rng{seed};
@@ -31,7 +31,7 @@ struct Game {
         discard.clear();
         addons.clear();
         board = Board{};
-        hp = 5000;
+        hp = 1000;
         nextId = 1;
         for (const auto& s : startingDeck) drawPile.push_back(make(s));
         std::shuffle(drawPile.begin(), drawPile.end(), rng);

@@ -49,7 +49,18 @@ class BoardScene : public Scene {
         if (game.hp <= 0) {
             finished = true;
             scenes.push(std::make_unique<FightResultScene>(game, false, bossFight));
-        } else if (pendingAttack == 0) {
+        } else if (pendingAttack > 0) {
+            int onlyLivingEnemy = -1;
+            int livingEnemies = 0;
+            for (int i = 0; i < static_cast<int>(combat.enemies.size()); ++i) {
+                if (combat.enemies[i].hp > 0) { onlyLivingEnemy = i; ++livingEnemies; }
+            }
+            if (livingEnemies == 1) {
+                combat.damageEnemy(onlyLivingEnemy, pendingAttack);
+                pendingAttack = 0;
+                finishTurn(scenes);
+            }
+        } else {
             finishTurn(scenes);
         }
     }
@@ -64,9 +75,8 @@ class BoardScene : public Scene {
         float width = 0;
         for (const auto& p : game.hand) width += (p.width() + 1) * HAND_SQUARE;
         float x = BOARD_CENTER_X - width / 2;
-        float y = game.board.origin().y + game.board.size * BOARD_SQUARE + HAND_BOARD_GAP;
         for (auto& p : game.hand) {
-            p.home = { x, y };
+            p.home = { x, HAND_BASELINE_Y - p.height() * HAND_SQUARE };
             if (!game.board.has(p.id)) p.moveTo(p.home, HAND_SQUARE);
             x += (p.width() + 1) * HAND_SQUARE;
         }
@@ -142,6 +152,7 @@ public:
         } else {
             p->moveTo(p->home, HAND_SQUARE);
         }
+        layoutHand();
     }
 
     void draw() const override {
@@ -165,8 +176,12 @@ public:
         }
         DrawText(TextFormat("Incoming: %d", combat.incoming()), 1480, 25, 24, ORANGE);
         if (pendingAttack > 0) {
-            DrawText(TextFormat("Deal %d damage: click an enemy or split equally", pendingAttack), 520, 285, 28, YELLOW);
-            drawButton(SPLIT_BUTTON, "Split equally", PURPLE);
+            int livingEnemies = 0;
+            for (const auto& enemy : combat.enemies) if (enemy.hp > 0) ++livingEnemies;
+            if (livingEnemies > 1) {
+                DrawText(TextFormat("Deal %d damage: click an enemy or split equally", pendingAttack), 520, 285, 28, YELLOW);
+                drawButton(SPLIT_BUTTON, "Split equally", PURPLE);
+            }
         }
         game.board.draw();
         for (const auto& p : game.hand)

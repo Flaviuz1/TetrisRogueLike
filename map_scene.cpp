@@ -15,11 +15,13 @@ constexpr int MAP_TITLE_Y = 90;
 constexpr int MAP_TITLE_SIZE = 36;
 constexpr int MAP_LABEL_OFFSET_X = 7;
 constexpr int MAP_LABEL_OFFSET_Y = 9;
-constexpr int MAP_FLOOR_X_OFFSET = 45;
+constexpr int MAP_FLOOR_X_OFFSET = 18;
+constexpr float MAP_MAX_SCROLL = MAP_VIEW_TOP + MAP_NODE_RADIUS + MAP_NODE_JITTER_MAX - MAP_BASE_Y +
+                                 (MAP_BOSS_FLOOR - 1) * MAP_FLOOR_GAP;
 
-static Vector2 mapNodePosition(const MapNode& node) {
+static Vector2 mapNodePosition(const MapNode& node, float scrollOffset) {
     float x = MAP_LEFT + node.column * MAP_COLUMN_GAP + node.offsetX * MAP_NODE_OFFSET_SCALE;
-    float y = SCREEN_H - MAP_TOP - (node.floor - 1) * MAP_FLOOR_GAP + node.offsetY * MAP_NODE_OFFSET_SCALE;
+    float y = MAP_BASE_Y - (node.floor - 1) * MAP_FLOOR_GAP + scrollOffset + node.offsetY * MAP_NODE_OFFSET_SCALE;
     return { x, y };
 }
 
@@ -51,6 +53,14 @@ public:
 
 class MapScene : public Scene {
     Game& game;
+    float scrollOffset = 0;
+
+    void scrollToCurrentFloor() {
+        const MapNode* current = game.map.find(game.map.currentNode);
+        if (!current) { scrollOffset = 0; return; }
+        float currentY = MAP_BASE_Y - (current->floor - 1) * MAP_FLOOR_GAP;
+        scrollOffset = std::clamp(MAP_VIEW_CENTER - currentY, 0.0f, MAP_MAX_SCROLL);
+    }
 
     bool canVisit(const MapNode& node) const {
         if (game.map.currentNode < 0) return node.floor == 1;
@@ -85,11 +95,19 @@ class MapScene : public Scene {
 
 public:
     explicit MapScene(Game& game) : game(game) { game.newRun(CLASSIC_DECK); }
+    void resume() override { scrollToCurrentFloor(); }
 
     void update(Scenes& scenes) override {
-        if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
+        Vector2 mouse = GetMousePosition();
+        Rectangle mapViewport{ static_cast<float>(SIDE_PANEL_W), MAP_VIEW_TOP,
+                               SCREEN_W - SIDE_PANEL_W, MAP_VIEW_BOTTOM - MAP_VIEW_TOP };
+        if (CheckCollisionPointRec(mouse, mapViewport)) {
+            scrollOffset = std::clamp(scrollOffset + GetMouseWheelMove() * MAP_SCROLL_SPEED,
+                                      0.0f, MAP_MAX_SCROLL);
+        }
+        if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || !CheckCollisionPointRec(mouse, mapViewport)) return;
         for (auto& node : game.map.nodes) {
-            if (canVisit(node) && CheckCollisionPointCircle(GetMousePosition(), mapNodePosition(node), MAP_NODE_RADIUS)) {
+            if (canVisit(node) && CheckCollisionPointCircle(mouse, mapNodePosition(node, scrollOffset), MAP_NODE_RADIUS)) {
                 enterNode(node, scenes);
                 return;
             }
@@ -102,12 +120,14 @@ public:
         DrawText(TextFormat("HP: %d", game.hp), MAP_HP_X, MAP_HP_Y, MAP_STATUS_FONT_SIZE, WHITE);
         DrawText("F Fight   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
 
+        BeginScissorMode(SIDE_PANEL_W, static_cast<int>(MAP_VIEW_TOP),
+                         SCREEN_W - SIDE_PANEL_W, static_cast<int>(MAP_VIEW_BOTTOM - MAP_VIEW_TOP));
         for (const auto& node : game.map.nodes) {
-            Vector2 from = mapNodePosition(node);
+            Vector2 from = mapNodePosition(node, scrollOffset);
             for (int next : node.next) {
                 const MapNode* destination = game.map.find(next);
                 if (!destination) continue;
-                Vector2 to = mapNodePosition(*destination);
+                Vector2 to = mapNodePosition(*destination, scrollOffset);
                 bool visitedEdge = node.visited && destination->visited;
                 bool availableEdge = canVisit(node) && destination->floor == node.floor + 1;
                 DrawLineEx(from, to, MAP_LINE_WIDTH, visitedEdge ? GOLD : availableEdge ? SKYBLUE : DARKGRAY);
@@ -115,11 +135,11 @@ public:
         }
 
         for (int floor = 1; floor <= MAP_BOSS_FLOOR; ++floor) {
-            float y = SCREEN_H - MAP_TOP - (floor - 1) * MAP_FLOOR_GAP;
+            float y = MAP_BASE_Y - (floor - 1) * MAP_FLOOR_GAP + scrollOffset;
             DrawText(TextFormat("%d", floor), MAP_FLOOR_LABEL_X, static_cast<int>(y - MAP_FLOOR_X_OFFSET), MAP_FLOOR_FONT_SIZE, GRAY);
         }
         for (const auto& node : game.map.nodes) {
-            Vector2 position = mapNodePosition(node);
+            Vector2 position = mapNodePosition(node, scrollOffset);
             bool active = canVisit(node);
             Color color = node.visited ? GOLD : active ? SKYBLUE : DARKGRAY;
             DrawCircleV(position, MAP_NODE_RADIUS, color);
@@ -128,6 +148,7 @@ public:
             DrawText(label, static_cast<int>(position.x) - MAP_LABEL_OFFSET_X,
                      static_cast<int>(position.y) - MAP_LABEL_OFFSET_Y, MAP_NODE_LABEL_SIZE, BLACK);
         }
+        EndScissorMode();
         const MapNode* current = game.map.find(game.map.currentNode);
         if (current) DrawText(TextFormat("Current floor: %d", current->floor), MAP_STATUS_X, MAP_STATUS_Y, MAP_STATUS_FONT_SIZE, WHITE);
         else DrawText("Choose a floor 1 fight", MAP_STATUS_X, MAP_STATUS_Y, MAP_STATUS_FONT_SIZE, WHITE);

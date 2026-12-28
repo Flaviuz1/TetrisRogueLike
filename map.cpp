@@ -38,6 +38,53 @@ struct MapNode {
     bool visited = false;
 };
 
+constexpr int MAP_MIN_NODES_PER_FLOOR = 3;
+constexpr int MAP_MIN_FLOOR_SPAN = 3;   // columns between the leftmost and rightmost node
+
+using MapPaths = std::array<std::array<int, MAP_PATHS>, MAP_FLOORS>;
+
+// Each path wanders on its own, and may not cross an edge an earlier path made.
+static MapPaths walkMapPaths(std::mt19937& rng) {
+    MapPaths paths{};
+    std::uniform_int_distribution<int> startColumn(MAP_FIRST_COLUMN, MAP_LAST_COLUMN);
+    for (int path = 0; path < MAP_PATHS; ++path) {
+        do { paths[0][path] = startColumn(rng); }
+        while (path == 1 && paths[0][1] == paths[0][0]);
+
+        for (int floor = 1; floor < MAP_FLOORS; ++floor) {
+            int from = paths[floor - 1][path];
+            std::array<int, 3> choices{};
+            int count = 0;
+            for (int step = MAP_STEP_MIN; step <= MAP_STEP_MAX; ++step) {
+                int to = from + step;
+                if (to < MAP_FIRST_COLUMN || to > MAP_LAST_COLUMN) continue;
+                bool crosses = false;
+                for (int other = 0; other < path; ++other) {
+                    int a = paths[floor - 1][other], b = paths[floor][other];
+                    if ((a < from && b > to) || (a > from && b < to)) crosses = true;
+                }
+                if (!crosses) choices[count++] = to;   // going straight never crosses
+            }
+            std::uniform_int_distribution<int> pick(0, count - 1);
+            paths[floor][path] = choices[pick(rng)];
+        }
+    }
+    return paths;
+}
+
+// Rejects maps that pinch into a thin corridor anywhere.
+static bool mapWideEnough(const MapPaths& paths) {
+    for (const auto& floor : paths) {
+        auto sorted = floor;
+        std::sort(sorted.begin(), sorted.end());
+        int unique = 1;
+        for (int i = 1; i < MAP_PATHS; ++i) unique += sorted[i] != sorted[i - 1];
+        if (unique < MAP_MIN_NODES_PER_FLOOR) return false;
+        if (sorted.back() - sorted.front() < MAP_MIN_FLOOR_SPAN) return false;
+    }
+    return true;
+}
+
 struct RunMap {
     std::vector<MapNode> nodes;
     int currentNode = -1;
@@ -53,38 +100,8 @@ struct RunMap {
     void generate(std::mt19937& rng) {
         nodes.clear();
         currentNode = -1;
-        std::array<int, MAP_COLUMNS> columns{};
-        for (int i = 0; i < MAP_COLUMNS; ++i) columns[i] = i;
-        std::shuffle(columns.begin(), columns.end(), rng);
-        std::sort(columns.begin(), columns.begin() + MAP_PATHS);
-
-        std::array<std::array<int, MAP_PATHS>, MAP_FLOORS> paths{};
-        for (int path = 0; path < MAP_PATHS; ++path) paths[0][path] = columns[path];
-        std::uniform_int_distribution<int> stepDistribution(MAP_STEP_MIN, MAP_STEP_MAX);
-        for (int floor = 1; floor < MAP_FLOORS; ++floor) {
-            std::array<int, MAP_PATHS> candidate{};
-            auto chooseColumns = [&](auto&& self, int path) -> bool {
-                if (path == MAP_PATHS) return true;
-                std::array<int, 3> choices{};
-                int count = 0;
-                for (int step = MAP_STEP_MIN; step <= MAP_STEP_MAX; ++step) {
-                    int column = paths[floor - 1][path] + step;
-                    if (column < MAP_FIRST_COLUMN || column > MAP_LAST_COLUMN) continue;
-                    if (path > 0 && column < candidate[path - 1]) continue;
-                    choices[count++] = column;
-                }
-                std::shuffle(choices.begin(), choices.begin() + count, rng);
-                for (int i = 0; i < count; ++i) {
-                    candidate[path] = choices[i];
-                    if (self(self, path + 1)) return true;
-                }
-                return false;
-            };
-            if (!chooseColumns(chooseColumns, 0)) {
-                for (int path = 0; path < MAP_PATHS; ++path) candidate[path] = paths[floor - 1][path];
-            }
-            paths[floor] = candidate;
-        }
+        MapPaths paths = walkMapPaths(rng);
+        while (!mapWideEnough(paths)) paths = walkMapPaths(rng);
 
         std::array<std::array<int, MAP_COLUMNS>, MAP_FLOORS + 1> ids{};
         for (auto& floorIds : ids) floorIds.fill(-1);

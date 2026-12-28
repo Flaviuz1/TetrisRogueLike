@@ -8,7 +8,6 @@ int main() {
     SetExitKey(KEY_NULL);              // Esc is used by scenes
 
     RenderTexture2D canvas = LoadRenderTexture(SCREEN_W, SCREEN_H);
-    SetTextureFilter(canvas.texture, TEXTURE_FILTER_BILINEAR);
 
     Game game;
     Scenes scenes;
@@ -20,6 +19,7 @@ int main() {
 
         // biggest 16:9 area that fits in the window, centred
         float scale = std::min((float)GetScreenWidth() / SCREEN_W, (float)GetScreenHeight() / SCREEN_H);
+        SetTextureFilter(canvas.texture, std::round(scale) == scale ? TEXTURE_FILTER_POINT : TEXTURE_FILTER_BILINEAR);
         Rectangle view{ (GetScreenWidth() - SCREEN_W * scale) / 2,
                         (GetScreenHeight() - SCREEN_H * scale) / 2,
                         SCREEN_W * scale, SCREEN_H * scale };

@@ -12,8 +12,8 @@ struct Enemy {
 struct Combat {
     std::vector<Enemy> enemies;
 
-    void startFight1() { enemies = {{"Enemy 1", 1000, 400}, {"Enemy 2", 1000, 400}}; }
-    void startBossFight() { enemies = {{"Boss", 6000, 1500}}; }
+    void startFight1() { enemies = {{"Enemy 1", 200, 80}, {"Enemy 2", 200, 80}}; }
+    void startBossFight() { enemies = {{"Boss", 1200, 300}}; }
     int incoming() const {
         int total = 0;
         for (const auto& enemy : enemies) if (enemy.hp > 0) total += enemy.damage;

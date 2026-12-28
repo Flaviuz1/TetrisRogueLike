@@ -71,17 +71,17 @@ Read it with nlohmann/json (one third-party file, `json.hpp`, never edited).
   begins, then follow `moves` in order and loop back to index 0.
 - Unknown types or enemy names must give a clear error at startup.
 
-## E. Effect types
+## E. Effect types - for enemies
 | type | does |
 |---|---|
 | `attack` | damage to the player |
-| `block` | absorbs that much damage on this enemy until its next move |
+| `block` | absorbs that much damage on this enemy until its next move, 'target': self or all |
 | `buff` | +amount attack, `target`: self or all, lasts the fight |
 | `heal` | restores HP, `target`: self or all |
 | `draw_less` | player draws `amount` fewer next turn |
 | `no_rotate` | no rotating or flipping next turn |
-| `block_squares` | `amount` random squares unusable next turn |
-| `summon` | adds enemy `name`, at most 4 enemies alive |
+| debuff squares | `amount` random squares will become debuffed for the next turn - this effect will be picked from the board tile negative effects list |
+| `summon` | adds enemy `name`, at most 3 enemies alive |
 
 ## F. Turn order
 1. Each living enemy shows its next move (icon or text, with numbers).

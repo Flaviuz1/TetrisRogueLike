@@ -100,6 +100,16 @@ class LabScene : public Scene {
         }
     }
 
+    void backToSelector() {
+        chosen = false;
+        held = -1;
+        for (auto& a : addons) {
+            a.placed = false;
+            a.shape.pos = a.shape.target = a.shape.home;
+            a.shape.size = a.shape.targetSize = SMALL;
+        }
+    }
+
 public:
     // pieceId = 0 lets the player pick (for a lab found on the path)
     LabScene(Game& game, int pieceId = 0) : game(game) {
@@ -130,6 +140,9 @@ public:
 
     void update(Scenes& scenes) override {
         Vector2 mouse = GetMousePosition();
+        bool cancel = IsKeyPressed(KEY_ESCAPE) ||
+                      (held < 0 && clicked(BUTTON) && !anyConnected());
+        if (chosen && cancel && !choices.empty()) { backToSelector(); return; }
         if (IsKeyPressed(KEY_ESCAPE)) { scenes.pop(); return; }
 
         if (!chosen) {

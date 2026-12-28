@@ -4,8 +4,8 @@
 #include <queue>
 #include <vector>
 
-constexpr int CHIPS_PER_SQUARE = 10;
-constexpr int CHIPS_PER_STEP = 5;
+constexpr int CHIPS_PER_SQUARE = 2;
+constexpr int CHIPS_PER_STEP = 1;
 
 struct ScoreResult {
     int chips = 0;
