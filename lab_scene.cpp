@@ -26,6 +26,9 @@ class LabScene : public Scene {
     std::vector<Addon> addons;
     int held = -1;                     // index in addons, -1 = nothing
     int actions = 0;
+    bool awaitingTile = false;
+    TileEffect awaitingTileEffect = TileEffect::None;
+    std::string awaitingTileItem;
     Vector2 origin{};                  // screen position of the piece's (0,0)
 
     void choose(const Piece& piece) {
@@ -149,6 +152,21 @@ public:
 
     void update(Scenes& scenes) override {
         Vector2 mouse = GetMousePosition();
+        if (awaitingTile) {
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                Vector2 boardOrigin = game.board.origin();
+                int x = static_cast<int>((mouse.x - boardOrigin.x) / BOARD_SQUARE);
+                int y = static_cast<int>((mouse.y - boardOrigin.y) / BOARD_SQUARE);
+                if (game.board.setTileEffect({x, y}, awaitingTileEffect)) {
+                    game.tileUpgrades.push_back({awaitingTileEffect, {x, y}});
+                    std::erase(game.ownedEffects, awaitingTileItem);
+                    awaitingTileItem.clear();
+                    awaitingTile = false;
+                    ++actions;
+                }
+            }
+            return;
+        }
         bool cancel = IsKeyPressed(KEY_ESCAPE) ||
                       (held < 0 && clicked(BUTTON) && !anyConnected());
         if (chosen && cancel && !choices.empty()) { backToSelector(); return; }
@@ -169,18 +187,44 @@ public:
         if (held < 0) {
             auto spendEffect = [&](Rectangle button, int kind) {
                 if (actions >= MAX_LAB_ACTIONS || !clicked(button)) return false;
+                auto owned = std::find_if(game.ownedEffects.begin(), game.ownedEffects.end(), [&](const std::string& id) {
+                    const std::string& itemKind = game.itemData.get(id).kind;
+                    return (kind == 0 && itemKind == "cell_effect") || (kind == 1 && itemKind == "piece_effect") ||
+                           (kind == 2 && itemKind == "tile_effect");
+                });
+                if (owned == game.ownedEffects.end()) return false;
+                const ItemDefinition& item = game.itemData.get(*owned);
                 if (kind == 0) {
+                    SquareMod effect = cellEffectFromName(item.effect);
                     auto cell = std::find_if(base.cells.begin(), base.cells.end(), [](const Cell& c) { return c.mod == SquareMod::None; });
                     if (cell == base.cells.end()) return false;
-                    cell->mod = SquareMod::Strong;
+                    if (effect == SquareMod::Couple) {
+                        auto pair = std::find_if(base.cells.begin(), base.cells.end(), [&](const Cell& first) {
+                            return first.mod == SquareMod::None && std::any_of(base.cells.begin(), base.cells.end(), [&](const Cell& second) {
+                                return second.mod == SquareMod::None && &first != &second &&
+                                    std::abs(first.x-second.x) + std::abs(first.y-second.y) == 1;
+                            });
+                        });
+                        if (pair == base.cells.end()) return false;
+                        auto adjacent = std::find_if(base.cells.begin(), base.cells.end(), [&](const Cell& second) {
+                            return second.mod == SquareMod::None && &second != &*pair &&
+                                std::abs(pair->x-second.x) + std::abs(pair->y-second.y) == 1;
+                        });
+                        if (adjacent == base.cells.end()) return false;
+                        pair->mod = adjacent->mod = effect;
+                    } else cell->mod = effect;
                     if (Piece* target = game.find(base.id)) target->cells = base.cells;
                 } else if (kind == 1) {
                     if (base.mod != PieceMod::None) return false;
-                    base.mod = PieceMod::United;
+                    base.mod = pieceEffectFromName(item.effect);
                     if (Piece* target = game.find(base.id)) target->mod = base.mod;
                 } else {
-                    game.tileUpgrades.push_back(TileEffect::Buff);
+                    awaitingTileEffect = tileEffectFromName(item.effect);
+                    awaitingTileItem = *owned;
+                    awaitingTile = true;
+                    return true;
                 }
+                game.ownedEffects.erase(owned);
                 ++actions;
                 return true;
             };
@@ -235,12 +279,16 @@ public:
         for (int i = 0; i < (int)addons.size(); i++)   // faded = placed but not connected
             if (i != held) addons[i].shape.draw(addons[i].placed && !used[i] ? 0.4f : 1.0f);
         if (held >= 0) addons[held].shape.draw();
-        DrawText("Add Strong cell effect", (int)CELL_EFFECT_BUTTON.x, (int)CELL_EFFECT_BUTTON.y - 25, 18, WHITE);
-        DrawText("Add United piece effect", (int)PIECE_EFFECT_BUTTON.x, (int)PIECE_EFFECT_BUTTON.y - 25, 18, WHITE);
-        DrawText("Add Buff tile effect", (int)TILE_EFFECT_BUTTON.x, (int)TILE_EFFECT_BUTTON.y - 25, 18, WHITE);
+        DrawText(TextFormat("Owned cell effects: %d", static_cast<int>(std::count_if(game.ownedEffects.begin(), game.ownedEffects.end(), [&](const std::string& id) { return game.itemData.get(id).kind == "cell_effect"; }))), (int)CELL_EFFECT_BUTTON.x, (int)CELL_EFFECT_BUTTON.y - 25, 18, WHITE);
+        DrawText(TextFormat("Owned piece effects: %d", static_cast<int>(std::count_if(game.ownedEffects.begin(), game.ownedEffects.end(), [&](const std::string& id) { return game.itemData.get(id).kind == "piece_effect"; }))), (int)PIECE_EFFECT_BUTTON.x, (int)PIECE_EFFECT_BUTTON.y - 25, 18, WHITE);
+        DrawText(TextFormat("Owned tile effects: %d", static_cast<int>(std::count_if(game.ownedEffects.begin(), game.ownedEffects.end(), [&](const std::string& id) { return game.itemData.get(id).kind == "tile_effect"; }))), (int)TILE_EFFECT_BUTTON.x, (int)TILE_EFFECT_BUTTON.y - 25, 18, WHITE);
         drawButton(CELL_EFFECT_BUTTON, "Cell effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
         drawButton(PIECE_EFFECT_BUTTON, "Piece effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
         drawButton(TILE_EFFECT_BUTTON, "Tile effect", actions < MAX_LAB_ACTIONS ? DARKBLUE : DARKGRAY);
+        if (awaitingTile) {
+            game.board.draw();
+            DrawText(TextFormat("Choose a tile for %s", tileEffectLabel(awaitingTileEffect)), 520, 95, 30, YELLOW);
+        }
         bool any = anyConnected();
         drawButton(BUTTON, any || actions > 0 ? "Done" : "Nevermind", any || actions > 0 ? DARKGREEN : DARKGRAY);
     }

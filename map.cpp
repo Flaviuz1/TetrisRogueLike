@@ -22,9 +22,12 @@ constexpr int MAP_EVENT_WEIGHT = 20;
 constexpr int MAP_SHOP_WEIGHT = 10;
 constexpr int MAP_REST_WEIGHT = 10;
 constexpr int MAP_LAB_WEIGHT = 5;
+constexpr int MAP_ELITE_CHANCE_PERCENT = 12;
+constexpr int MAP_ELITE_FIRST_FLOOR = 5;
+constexpr int MAP_PERCENT_BASE = 100;
 constexpr int MAP_TOTAL_WEIGHT = MAP_FIGHT_WEIGHT + MAP_EVENT_WEIGHT + MAP_SHOP_WEIGHT + MAP_REST_WEIGHT + MAP_LAB_WEIGHT;
 
-enum class MapNodeType { Fight, Event, Shop, Rest, Lab, Boss };
+enum class MapNodeType { Fight, Event, Shop, Rest, Lab, Elite, Boss };
 
 struct MapNode {
     int id = -1;
@@ -193,5 +196,19 @@ struct RunMap {
         ensureTypeCount(MapNodeType::Shop, MAP_MIN_SHOPS, false);
         ensureTypeCount(MapNodeType::Lab, MAP_MIN_LABS, false);
         ensureTypeCount(MapNodeType::Rest, MAP_MIN_RANDOM_RESTS, true);
+        std::vector<int> eliteCandidates;
+        int eliteCount = 0;
+        std::uniform_int_distribution<int> eliteRoll(1, MAP_PERCENT_BASE);
+        for (const MapNode& node : nodes)
+            if (node.floor >= MAP_ELITE_FIRST_FLOOR && node.floor < MAP_FLOORS && node.type == MapNodeType::Fight)
+                eliteCandidates.push_back(node.id);
+        for (int id : eliteCandidates) if (eliteRoll(rng) <= MAP_ELITE_CHANCE_PERCENT) {
+            nodes[id].type = MapNodeType::Elite;
+            ++eliteCount;
+        }
+        if (eliteCount == 0 && !eliteCandidates.empty()) {
+            std::uniform_int_distribution<int> choose(0, static_cast<int>(eliteCandidates.size()) - 1);
+            nodes[eliteCandidates[choose(rng)]].type = MapNodeType::Elite;
+        }
     }
 };

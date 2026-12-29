@@ -1,0 +1,518 @@
+{
+  "events": [
+    {
+      "id": "event_01",
+      "title": "The Brass Orchard",
+      "choices": [
+        {
+          "text": "Roll the die",
+          "description": "Risk HP for money.",
+          "gamble": [
+            {
+              "weight": 1,
+              "hp_delta": -120,
+              "money_delta": 120
+            },
+            {
+              "weight": 2,
+              "hp_delta": -30,
+              "money_delta": 0
+            }
+          ]
+        },
+        {
+          "text": "Walk away",
+          "description": "Lose $10 to avoid the gamble.",
+          "money_delta": -10
+        }
+      ]
+    },
+    {
+      "id": "event_02",
+      "title": "A Lucky Die",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_TeamPlayer"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_PackOf6"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_03",
+      "title": "The Quiet Broker",
+      "choices": [
+        {
+          "text": "Enter the pit",
+          "description": "Fight an enemy for a strong item.",
+          "fight": true,
+          "item_id": "piece_effect_United"
+        },
+        {
+          "text": "Pay the keeper",
+          "description": "Lose $35 and gain a small upgrade.",
+          "money_delta": -35,
+          "item_id": "cell_Strong"
+        }
+      ]
+    },
+    {
+      "id": "event_04",
+      "title": "Pit Creature",
+      "choices": [
+        {
+          "text": "Trade the token",
+          "description": "Lose $25 for a rare piece.",
+          "money_delta": -25,
+          "item_id": "piece_plus5"
+        },
+        {
+          "text": "Keep it",
+          "description": "Lose 30 HP to gain $40.",
+          "hp_delta": -30,
+          "money_delta": 40
+        }
+      ]
+    },
+    {
+      "id": "event_05",
+      "title": "Relic's Reflection",
+      "choices": [
+        {
+          "text": "Open the mirror",
+          "description": "Lose 60 HP for a relic bound upgrade.",
+          "hp_delta": -60,
+          "item_id": "relic_mirror_shard"
+        },
+        {
+          "text": "Break the glass",
+          "description": "Gain $30 and take Thorns.",
+          "money_delta": 30,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_06",
+      "title": "The Cold Lantern",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_SleepingPills"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "tile_Buff"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_07",
+      "title": "A Cracked Oven",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_PackOf6"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "tile_Excel"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_08",
+      "title": "The Toll Bridge",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "piece_effect_United"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "tile_Thorns"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_09",
+      "title": "A Curious Mapmaker",
+      "choices": [
+        {
+          "text": "Roll the die",
+          "description": "Risk HP for money.",
+          "gamble": [
+            {
+              "weight": 1,
+              "hp_delta": -120,
+              "money_delta": 120
+            },
+            {
+              "weight": 2,
+              "hp_delta": -30,
+              "money_delta": 0
+            }
+          ]
+        },
+        {
+          "text": "Walk away",
+          "description": "Lose $10 to avoid the gamble.",
+          "money_delta": -10
+        }
+      ]
+    },
+    {
+      "id": "event_10",
+      "title": "The Borrowed Coat",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "piece_effect_NoTax"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "addon_corner"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_11",
+      "title": "A Singing Well",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "tile_Buff"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_Strong"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_12",
+      "title": "The Empty Chest",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "tile_Excel"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_TeamPlayer"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_13",
+      "title": "A Traveling Dealer",
+      "choices": [
+        {
+          "text": "Roll the die",
+          "description": "Risk HP for money.",
+          "gamble": [
+            {
+              "weight": 1,
+              "hp_delta": -120,
+              "money_delta": 120
+            },
+            {
+              "weight": 2,
+              "hp_delta": -30,
+              "money_delta": 0
+            }
+          ]
+        },
+        {
+          "text": "Walk away",
+          "description": "Lose $10 to avoid the gamble.",
+          "money_delta": -10
+        }
+      ]
+    },
+    {
+      "id": "event_14",
+      "title": "The Glass Garden",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "piece_plus5"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_Charisma"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_15",
+      "title": "The Bent Compass",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "addon_corner"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_BleedingEdge"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_16",
+      "title": "The Old Duelist",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_Strong"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "cell_SleepingPills"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_17",
+      "title": "The Night Market",
+      "choices": [
+        {
+          "text": "Roll the die",
+          "description": "Risk HP for money.",
+          "gamble": [
+            {
+              "weight": 1,
+              "hp_delta": -120,
+              "money_delta": 120
+            },
+            {
+              "weight": 2,
+              "hp_delta": -30,
+              "money_delta": 0
+            }
+          ]
+        },
+        {
+          "text": "Walk away",
+          "description": "Lose $10 to avoid the gamble.",
+          "money_delta": -10
+        }
+      ]
+    },
+    {
+      "id": "event_18",
+      "title": "The Paper Crown",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_Couple"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "piece_effect_United"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ],
+      "requires_relic": "relic_tarnished_badge"
+    },
+    {
+      "id": "event_19",
+      "title": "The Rusted Elevator",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_Charisma"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "piece_effect_Wordle"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    },
+    {
+      "id": "event_20",
+      "title": "The Last Candle",
+      "choices": [
+        {
+          "text": "Pay in blood",
+          "description": "Lose 45 HP for a useful find.",
+          "hp_delta": -45,
+          "money_delta": 0,
+          "item_id": "cell_BleedingEdge"
+        },
+        {
+          "text": "Take the bargain",
+          "description": "Pay $20 for a different find.",
+          "hp_delta": 0,
+          "money_delta": -20,
+          "item_id": "piece_effect_NoTax"
+        },
+        {
+          "text": "Leave a mark",
+          "description": "Gain $35 and accept a curse.",
+          "hp_delta": 0,
+          "money_delta": 35,
+          "item_id": "tile_Thorns"
+        }
+      ]
+    }
+  ]
+}

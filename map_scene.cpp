@@ -1,5 +1,8 @@
 #pragma once
 #include "board_scene.cpp"
+#include "event_scene.cpp"
+#include "shop_rest_scenes.cpp"
+#include "save_game.cpp"
 
 constexpr int MAP_STATUS_FONT_SIZE = 30;
 constexpr int MAP_LEGEND_FONT_SIZE = 22;
@@ -18,6 +21,7 @@ constexpr int MAP_LABEL_OFFSET_Y = 9;
 constexpr int MAP_FLOOR_X_OFFSET = 18;
 constexpr float MAP_MAX_SCROLL = MAP_VIEW_TOP + MAP_NODE_RADIUS + MAP_NODE_JITTER_MAX - MAP_BASE_Y +
                                  (MAP_BOSS_FLOOR - 1) * MAP_FLOOR_GAP;
+std::unique_ptr<Scene> createPauseScene(Game& game);
 
 static Vector2 mapNodePosition(const MapNode& node, float scrollOffset) {
     float x = MAP_LEFT + node.column * MAP_COLUMN_GAP + node.offsetX * MAP_NODE_OFFSET_SCALE;
@@ -32,6 +36,7 @@ static const char* mapNodeLabel(MapNodeType type) {
         case MapNodeType::Shop: return "S";
         case MapNodeType::Rest: return "R";
         case MapNodeType::Lab: return "L";
+        case MapNodeType::Elite: return "X";
         case MapNodeType::Boss: return "B";
     }
     return "?";
@@ -54,6 +59,7 @@ public:
 class MapScene : public Scene {
     Game& game;
     float scrollOffset = 0;
+    int resumeNode = -1;
 
     void scrollToCurrentFloor() {
         const MapNode* current = game.map.find(game.map.currentNode);
@@ -70,6 +76,7 @@ class MapScene : public Scene {
     void enterNode(MapNode& node, Scenes& scenes) {
         game.map.currentNode = node.id;
         node.visited = true;
+        saveRun(game, node.id);
         switch (node.type) {
             case MapNodeType::Fight:
                 scenes.push(std::make_unique<BoardScene>(game));
@@ -77,29 +84,45 @@ class MapScene : public Scene {
             case MapNodeType::Boss:
                 scenes.push(std::make_unique<BoardScene>(game, true));
                 break;
+            case MapNodeType::Elite:
+                scenes.push(std::make_unique<BoardScene>(game, false, true));
+                break;
             case MapNodeType::Lab:
                 scenes.push(std::make_unique<LabScene>(game));
                 break;
             case MapNodeType::Event:
-                scenes.push(std::make_unique<FightRewardScene>(game, true));
+                scenes.push(std::make_unique<EventScene>(game));
                 break;
             case MapNodeType::Shop:
-                scenes.push(std::make_unique<MapNoticeScene>("Coming soon"));
+                scenes.push(std::make_unique<ShopScene>(game));
                 break;
-            case MapNodeType::Rest: {
-                constexpr int healAmount = HEAL_BASE_HP * HEAL_PERCENT / 100;
-                game.hp = std::min(HEAL_BASE_HP, game.hp + healAmount);
-                scenes.push(std::make_unique<MapNoticeScene>("Rested. HP restored."));
+            case MapNodeType::Rest:
+                scenes.push(std::make_unique<RestScene>(game));
                 break;
-            }
         }
     }
 
 public:
-    explicit MapScene(Game& game) : game(game) { game.newRun(CLASSIC_DECK); }
+    explicit MapScene(Game& game, bool createNewRun = true, int resumeNode = -1) : game(game), resumeNode(resumeNode) {
+        if (createNewRun) game.newRun(CLASSIC_DECK);
+    }
     void resume() override { scrollToCurrentFloor(); }
 
     void update(Scenes& scenes) override {
+        if (IsKeyPressed(KEY_ESCAPE)) { scenes.push(createPauseScene(game)); return; }
+        if (resumeNode >= 0) {
+            if (MapNode* node = game.map.find(resumeNode)) enterNode(*node, scenes);
+            resumeNode = -1;
+            return;
+        }
+        if (IsKeyPressed(KEY_D) || clicked(DECK_VIEW_BUTTON)) {
+            scenes.push(std::make_unique<DeckViewerScene>(game));
+            return;
+        }
+        if (IsKeyPressed(KEY_G) || clicked(RELIC_VIEW_BUTTON)) {
+            scenes.push(std::make_unique<RelicViewerScene>(game));
+            return;
+        }
         Vector2 mouse = GetMousePosition();
         Rectangle mapViewport{ static_cast<float>(SIDE_PANEL_W), MAP_VIEW_TOP,
                                SCREEN_W - SIDE_PANEL_W, MAP_VIEW_BOTTOM - MAP_VIEW_TOP };
@@ -118,10 +141,13 @@ public:
 
     void draw() const override {
         DrawRectangle(0, 0, SIDE_PANEL_W, SCREEN_H, Fade(DARKGRAY, 0.6f));
-        DrawText("Run map", MAP_TITLE_X, MAP_TITLE_Y, MAP_TITLE_SIZE, WHITE);
+        DrawText(TextFormat("Act %d map", game.currentAct), MAP_TITLE_X, MAP_TITLE_Y, MAP_TITLE_SIZE, WHITE);
         DrawText(TextFormat("HP: %d", game.hp), MAP_HP_X, MAP_HP_Y, MAP_STATUS_FONT_SIZE, WHITE);
         DrawText(TextFormat("Money: $%d", game.money), MAP_HP_X, MAP_HP_Y + 42, MAP_STATUS_FONT_SIZE, GOLD);
-        DrawText("F Fight   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
+        DrawText(TextFormat("Relics: %d", static_cast<int>(game.relics.size())), MAP_HP_X, MAP_HP_Y + 84, MAP_STATUS_FONT_SIZE, YELLOW);
+        drawButton(DECK_VIEW_BUTTON, "Deck (D)", DARKBLUE);
+        drawButton(RELIC_VIEW_BUTTON, TextFormat("Relics (G): %d", static_cast<int>(game.relics.size())), PURPLE);
+        DrawText("F Fight   X Elite   E Event   S Shop   R Rest   L Lab   B Boss", MAP_TITLE_X, MAP_LEGEND_Y, MAP_LEGEND_FONT_SIZE, GRAY);
 
         BeginScissorMode(SIDE_PANEL_W, static_cast<int>(MAP_VIEW_TOP),
                          SCREEN_W - SIDE_PANEL_W, static_cast<int>(MAP_VIEW_BOTTOM - MAP_VIEW_TOP));
@@ -144,7 +170,7 @@ public:
         for (const auto& node : game.map.nodes) {
             Vector2 position = mapNodePosition(node, scrollOffset);
             bool active = canVisit(node);
-            Color color = node.visited ? GOLD : active ? SKYBLUE : DARKGRAY;
+            Color color = node.visited ? GOLD : active ? (node.type == MapNodeType::Elite ? ORANGE : SKYBLUE) : DARKGRAY;
             DrawCircleV(position, MAP_NODE_RADIUS, color);
             DrawCircleLines(static_cast<int>(position.x), static_cast<int>(position.y), MAP_NODE_RADIUS, WHITE);
             const char* label = mapNodeLabel(node.type);
@@ -157,3 +183,5 @@ public:
         else DrawText("Choose a floor 1 fight", MAP_STATUS_X, MAP_STATUS_Y, MAP_STATUS_FONT_SIZE, WHITE);
     }
 };
+
+#include "run_scenes.cpp"

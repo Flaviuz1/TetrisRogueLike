@@ -18,6 +18,8 @@ constexpr float ENEMY_BOX_W = 300;
 constexpr float ENEMY_BOX_H = 210;
 constexpr float ENEMY_GAP = 80;
 constexpr Rectangle RESULT_BUTTON{ 760, 650, 400, 80 };
+constexpr Rectangle DECK_VIEW_BUTTON{ 70, 580, 260, 55 };
+constexpr Rectangle RELIC_VIEW_BUTTON{ 70, 645, 260, 55 };
 constexpr int RESULT_TEXT_X = 760;
 constexpr int RESULT_TEXT_Y = 420;
 constexpr float MAP_LEFT = 500;

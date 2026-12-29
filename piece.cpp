@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <vector>
 
-enum class SquareMod { None, Strong, TeamPlayer, Couple, Charisma, BleedingEdge, SleepingPills, PackOf6 };
+enum class SquareMod { None, Strong, TeamPlayer, Couple, Charisma, BleedingEdge, SleepingPills, PackOf6, Phantom, Levitate };
 enum class PieceMod { None, MagicFamily, United, LazyGenius, Wordle, NoTax, Vodka, Bribe };
 
 constexpr float CELL_EFFECT_MARKER_RADIUS_SCALE = 0.12f;
@@ -27,6 +27,7 @@ struct Piece {
     std::vector<Cell> cells;
     PieceMod mod = PieceMod::None;     // upgrade on the whole piece
     bool cannotPlaceThisTurn = false;
+    int relicBonusChips = 0;
 
 
     Vector2 pos{0, 0};                 // where it is drawn now
@@ -107,7 +108,7 @@ struct Piece {
         return false;
     }
     void draw(float alpha = 1.0f) const {
-        const Color colors[] = { RED, ORANGE, GOLD, GREEN, SKYBLUE, PURPLE };
+        const Color colors[] = { DARKGRAY, GRAY, LIGHTGRAY, WHITE, GRAY, LIGHTGRAY };
         for (const auto& c : cells) {
             Rectangle r{ pos.x + c.x * size, pos.y + c.y * size, size, size };
             DrawRectangleRec(r, Fade(colors[id % 6], alpha));
@@ -115,15 +116,20 @@ struct Piece {
             if (c.mod != SquareMod::None) {
                 float radius = std::max(4.0f, size * CELL_EFFECT_MARKER_RADIUS_SCALE);
                 Vector2 marker{r.x + size - radius - CELL_EFFECT_MARKER_INSET, r.y + radius + CELL_EFFECT_MARKER_INSET};
-                DrawCircleV(marker, radius, SKYBLUE);
+                DrawCircleV(marker, radius, WHITE);
                 DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
             }
         }
         if (mod != PieceMod::None) {
             float radius = std::max(5.0f, size * PIECE_EFFECT_MARKER_RADIUS_SCALE);
             Vector2 marker{pos.x + radius + PIECE_EFFECT_MARKER_INSET, pos.y + radius + PIECE_EFFECT_MARKER_INSET};
-            DrawCircleV(marker, radius, ORANGE);
+            DrawCircleV(marker, radius, LIGHTGRAY);
             DrawCircleLines(static_cast<int>(marker.x), static_cast<int>(marker.y), radius, WHITE);
+        }
+        if (cannotPlaceThisTurn) {
+            int markSize = std::max(16, static_cast<int>(size * 0.45f));
+            DrawText("X", static_cast<int>(pos.x + width() * size / 2 - markSize / 2),
+                     static_cast<int>(pos.y + height() * size / 2 - markSize / 2), markSize, RED);
         }
     }
 };
